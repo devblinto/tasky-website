@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Matter from 'matter-js'
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, useReducedMotion, useAnimationFrame } from 'motion/react'
+import { motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent, useReducedMotion, useAnimationFrame } from 'motion/react'
 import { ArrowDown, Avatar, Check, CtaPair, Flag, PEOPLE, Pill, ease } from './ui'
 
 const CALLOUTS = [
@@ -214,6 +214,8 @@ export default function Hero() {
   const [step, setStep] = useState(0)
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  // Visual values follow a spring on the scroll position: wheel ticks and trackpad stutter are absorbed, and the motion glides to rest.
+  const p = useSpring(scrollYProgress, { stiffness: 210, damping: 34, mass: 0.4, restDelta: 0.0005 })
   useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.46 ? 0 : v < 0.58 ? 1 : v < 0.7 ? 2 : 3))
 
   // Eased ranges: each scroll-driven value drifts in and out of its range instead of snapping at the edges.
@@ -221,19 +223,19 @@ export default function Hero() {
     const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
     return from + (to - from) * k * k * (3 - 2 * k)
   }
-  const headOpacity = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 1, 0))
-  const headY = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 0, -80))
-  const videoY = useTransform(scrollYProgress, (v) => `${lerp(v, 0, 0.36, 52, 0)}vh`)
-  const videoScale = useTransform(scrollYProgress, (v) => lerp(v, 0, 0.36, 0.94, 1))
+  const headOpacity = useTransform(p, (v) => lerp(v, 0.03, 0.17, 1, 0))
+  const headY = useTransform(p, (v) => lerp(v, 0.03, 0.17, 0, -80))
+  const videoY = useTransform(p, (v) => `${lerp(v, 0, 0.36, 52, 0)}vh`)
+  const videoScale = useTransform(p, (v) => lerp(v, 0, 0.36, 0.94, 1))
   // Hand-off: the next section rises over the hero as a sheet while the shell recedes, dims and drifts up behind it.
-  const shellScale = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 1, 0.9))
-  const shellRadius = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 0, 40))
-  const shellY = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 0, -56))
-  const shellDim = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 0, 0.55))
+  const shellScale = useTransform(p, (v) => lerp(v, 0.8, 1, 1, 0.9))
+  const shellRadius = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 40))
+  const shellY = useTransform(p, (v) => lerp(v, 0.8, 1, 0, -56))
+  const shellDim = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 0.55))
   const video = <VideoFrame step={step} reduce={reduce} />
 
   const head = (
-    <motion.div style={reduce ? undefined : { opacity: headOpacity, y: headY }} className="container-x relative z-10 flex flex-col items-center pt-28 text-center sm:pt-32 md:pt-36">
+    <motion.div style={reduce ? undefined : { opacity: headOpacity, y: headY }} className="container-x relative z-10 flex flex-col items-center pt-28 text-center will-change-transform sm:pt-32 md:pt-36">
       <h1 className="display max-w-[14ch] text-[2.75rem] text-cream sm:text-[3.6rem] md:text-[4.5rem] lg:text-[5.25rem]">
         <Line i={0}>Manage All Your</Line>
         <Line i={1}>Tasks with <span className="text-blue">Tasky.</span></Line>
@@ -267,11 +269,11 @@ export default function Hero() {
 
   return (
     <section id="top" ref={ref} className="relative h-[340vh]">
-      <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream">
+      <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream will-change-transform">
         {head}
         <Pile progress={scrollYProgress} />
 
-        <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-4 top-0 z-20 flex h-full items-center justify-center sm:inset-x-8">
+        <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-4 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8">
           <div className="relative w-full" style={{ maxWidth: 'min(1120px, calc((100vh - 200px) * 16 / 9))' }}>
             {video}
 
