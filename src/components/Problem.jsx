@@ -54,7 +54,7 @@ export default function Problem() {
   }
 
   return (
-    <section ref={ref} className="relative h-[300vh]">
+    <section ref={ref} className="relative z-20 -mt-[60vh] h-[300vh] rounded-t-[32px] bg-white shadow-[0_-30px_80px_-30px_rgba(16,32,57,.45)] md:rounded-t-[48px]">
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
         <div className="container-x flex flex-col items-center text-center">
           <h2 className="display max-w-[20ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem]">Monday Starts With a Plan.</h2>

@@ -214,7 +214,7 @@ export default function Hero() {
   const [step, setStep] = useState(0)
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.5 ? 0 : v < 0.62 ? 1 : v < 0.74 ? 2 : 3))
+  useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.46 ? 0 : v < 0.58 ? 1 : v < 0.7 ? 2 : 3))
 
   // Eased ranges: each scroll-driven value drifts in and out of its range instead of snapping at the edges.
   const lerp = (v, a, b, from, to) => {
@@ -225,8 +225,11 @@ export default function Hero() {
   const headY = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 0, -80))
   const videoY = useTransform(scrollYProgress, (v) => `${lerp(v, 0, 0.36, 52, 0)}vh`)
   const videoScale = useTransform(scrollYProgress, (v) => lerp(v, 0, 0.36, 0.94, 1))
-  const shellScale = useTransform(scrollYProgress, (v) => lerp(v, 0.86, 1, 1, 0.94))
-  const shellRadius = useTransform(scrollYProgress, (v) => lerp(v, 0.86, 1, 0, 36))
+  // Hand-off: the next section rises over the hero as a sheet while the shell recedes, dims and drifts up behind it.
+  const shellScale = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 1, 0.9))
+  const shellRadius = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 0, 40))
+  const shellY = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 0, -56))
+  const shellDim = useTransform(scrollYProgress, (v) => lerp(v, 0.8, 1, 0, 0.55))
   const video = <VideoFrame step={step} reduce={reduce} />
 
   const head = (
@@ -264,7 +267,7 @@ export default function Hero() {
 
   return (
     <section id="top" ref={ref} className="relative h-[340vh]">
-      <motion.div style={{ scale: shellScale, borderRadius: shellRadius }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream">
+      <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream">
         {head}
         <Pile progress={scrollYProgress} />
 
@@ -297,6 +300,8 @@ export default function Hero() {
             </div>
           </div>
         </motion.div>
+
+        <motion.div style={{ opacity: shellDim }} className="pointer-events-none absolute inset-0 z-30 bg-deep-2" aria-hidden />
       </motion.div>
     </section>
   )
