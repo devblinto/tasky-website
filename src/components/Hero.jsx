@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Matter from 'matter-js'
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, useReducedMotion, useAnimationFrame } from 'motion/react'
 import { ArrowDown, Avatar, Check, CtaPair, Flag, PEOPLE, Pill, ease } from './ui'
@@ -71,13 +71,16 @@ function Chip({ it, H }) {
 }
 
 /* Physics pile: once the video has arrived, chips drop in one by one and tumble into a heap along the bottom edge (Matter.js). */
-function Pile({ progress }) {
+const STEP = 1000 / 60
+const Pile = memo(function Pile({ progress }) {
   const wrap = useRef(null)
   const refs = useRef([])
   const engine = useRef(null)
   const bodies = useRef([])
+  const widths = useRef([])
   const timers = useRef([])
   const active = useRef(false)
+  const acc = useRef(0)
   const [size, setSize] = useState({ W: 1440, H: 900 })
 
   useLayoutEffect(() => {
@@ -96,12 +99,14 @@ function Pile({ progress }) {
     timers.current.forEach(clearTimeout); timers.current = []
     if (engine.current) Matter.Composite.clear(engine.current.world, false)
     bodies.current = []
+    widths.current = []
+    acc.current = 0
     refs.current.forEach((el) => { if (el) el.style.opacity = 0 })
   }
 
   const start = () => {
     const { W, H: VH } = size
-    if (!engine.current) engine.current = Matter.Engine.create({ enableSleeping: true, gravity: { y: 1.3 } })
+    if (!engine.current) engine.current = Matter.Engine.create({ enableSleeping: true, gravity: { y: 1.15 }, positionIterations: 8, velocityIterations: 6 })
     clear()
     const world = engine.current.world
     Matter.Composite.add(world, [
@@ -115,16 +120,18 @@ function Pile({ progress }) {
         if (!el || !engine.current) return
         const w = el.offsetWidth
         const x = w / 2 + 16 + Math.random() * (W - w - 32)
-        const body = Matter.Bodies.rectangle(x, -H - Math.random() * 120, w, H, {
-          chamfer: { radius: H / 2 - 1 }, restitution: 0.25, friction: 0.6, frictionAir: 0.015, density: 0.002,
+        const body = Matter.Bodies.rectangle(x, -H - Math.random() * 80, w, H, {
+          chamfer: { radius: H / 2 - 1 }, restitution: 0.18, friction: 0.7, frictionAir: 0.02, density: 0.002, slop: 0.02,
           angle: it.k === 'check' ? Math.random() * Math.PI : (Math.random() - 0.5) * 0.5,
         })
         if (it.k !== 'check') Matter.Body.setInertia(body, Infinity)
         else Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.2)
         bodies.current[i] = body
+        widths.current[i] = w
         Matter.Composite.add(world, body)
+        el.style.transform = `translate(${x - w / 2}px, ${body.position.y - H / 2}px) rotate(${body.angle}rad)`
         el.style.opacity = 1
-      }, 220 + i * 190))
+      }, 220 + i * 170))
     })
   }
 
@@ -134,13 +141,15 @@ function Pile({ progress }) {
   })
   useEffect(() => () => clear(), [])
 
+  // Fixed-step physics: the simulation advances in equal slices however the frame rate wobbles, so motion stays even.
   useAnimationFrame((t, delta) => {
     if (!active.current || !engine.current) return
-    Matter.Engine.update(engine.current, Math.min(delta || 16.7, 34))
+    acc.current = Math.min(acc.current + (delta || STEP), STEP * 3)
+    while (acc.current >= STEP) { Matter.Engine.update(engine.current, STEP); acc.current -= STEP }
     bodies.current.forEach((b, i) => {
       const el = refs.current[i]
       if (!b || !el) return
-      const w = el.offsetWidth
+      const w = widths.current[i]
       el.style.transform = `translate(${b.position.x - w / 2}px, ${b.position.y - H / 2}px) rotate(${b.angle}rad)`
     })
   })
@@ -148,38 +157,22 @@ function Pile({ progress }) {
   return (
     <div ref={wrap} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
       {items.map((it, n) => (
-        <span key={n} ref={(el) => { refs.current[n] = el }} className="absolute left-0 top-0 opacity-0 shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)] will-change-transform" style={{ height: H, width: it.k === 'check' ? H : it.w * scale }}>
+        <span key={n} ref={(el) => { refs.current[n] = el }} className="absolute left-0 top-0 opacity-0 shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)] transition-opacity duration-200 will-change-transform [backface-visibility:hidden]" style={{ height: H, width: it.k === 'check' ? H : it.w * scale }}>
           <Chip it={it} H={H} />
         </span>
       ))}
     </div>
   )
-}
+})
 
-export default function Hero() {
-  const ref = useRef(null)
-  const reduce = useReducedMotion()
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+/* The video and its footer own the playback state, so time ticks re-render only this frame. */
+function VideoFrame({ step, reduce }) {
   const [ready, setReady] = useState(false)
   const [t, setT] = useState(0)
   const [dur, setDur] = useState(53)
-  const [step, setStep] = useState(0)
-
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.5 ? 0 : v < 0.62 ? 1 : v < 0.74 ? 2 : 3))
-
-  const lerp = (v, a, b, from, to) => {
-    const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
-    return from + (to - from) * k
-  }
-  const headOpacity = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 1, 0))
-  const headY = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 0, -80))
-  const videoY = useTransform(scrollYProgress, (v) => `${lerp(v, 0, 0.36, 52, 0)}vh`)
-  const videoScale = useTransform(scrollYProgress, (v) => lerp(v, 0, 0.36, 0.94, 1))
-  const shellScale = useTransform(scrollYProgress, (v) => lerp(v, 0.86, 1, 1, 0.94))
-  const shellRadius = useTransform(scrollYProgress, (v) => lerp(v, 0.86, 1, 0, 36))
-  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-
-  const video = (
+  return (
     <div className="overflow-hidden rounded-[20px] bg-deep-2 ring-1 ring-cream/10 md:rounded-[28px]">
       <div className="relative aspect-[16/9] bg-deep-2">
         {!ready && <div className="absolute inset-0 bg-deep-2" />}
@@ -213,6 +206,28 @@ export default function Hero() {
       </div>
     </div>
   )
+}
+
+export default function Hero() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const [step, setStep] = useState(0)
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.5 ? 0 : v < 0.62 ? 1 : v < 0.74 ? 2 : 3))
+
+  // Eased ranges: each scroll-driven value drifts in and out of its range instead of snapping at the edges.
+  const lerp = (v, a, b, from, to) => {
+    const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
+    return from + (to - from) * k * k * (3 - 2 * k)
+  }
+  const headOpacity = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 1, 0))
+  const headY = useTransform(scrollYProgress, (v) => lerp(v, 0.03, 0.17, 0, -80))
+  const videoY = useTransform(scrollYProgress, (v) => `${lerp(v, 0, 0.36, 52, 0)}vh`)
+  const videoScale = useTransform(scrollYProgress, (v) => lerp(v, 0, 0.36, 0.94, 1))
+  const shellScale = useTransform(scrollYProgress, (v) => lerp(v, 0.86, 1, 1, 0.94))
+  const shellRadius = useTransform(scrollYProgress, (v) => lerp(v, 0.86, 1, 0, 36))
+  const video = <VideoFrame step={step} reduce={reduce} />
 
   const head = (
     <motion.div style={reduce ? undefined : { opacity: headOpacity, y: headY }} className="container-x relative z-10 flex flex-col items-center pt-28 text-center sm:pt-32 md:pt-36">
