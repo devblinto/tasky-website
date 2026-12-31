@@ -11,7 +11,6 @@ const links = [
 
 export default function Nav() {
   const [dark, setDark] = useState(true)
-  const [past, setPast] = useState(false)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -19,7 +18,6 @@ export default function Nav() {
       const hero = document.getElementById('top')
       const bottom = hero ? hero.getBoundingClientRect().bottom : 0
       setDark(bottom > 120)
-      setPast(bottom < window.innerHeight * 0.5)
     }
     on()
     window.addEventListener('scroll', on, { passive: true })
@@ -134,25 +132,6 @@ export default function Nav() {
           )}
         </AnimatePresence>
       </motion.header>
-
-      <AnimatePresence>
-        {past && !open && (
-          <motion.a
-            key="float"
-            href="https://tasky-app.teamblinto.workers.dev"
-            target="_blank"
-            rel="noreferrer"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.5, ease }}
-            className="btn-primary fixed bottom-5 right-5 z-40 hidden h-11 pl-4 pr-5 shadow-[0_12px_32px_-12px_rgba(22,139,255,.6)] md:inline-flex"
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink/10"><ArrowRight className="h-3 w-3" /></span>
-            Explore the preview
-          </motion.a>
-        )}
-      </AnimatePresence>
     </>
   )
 }

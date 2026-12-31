@@ -78,7 +78,7 @@ function Stage({ reduce }) {
     ? `${overflow}h won't fit. Move work, extend the dates or say not yet.`
     : name ? `${free - hours}h still free across the team after this project.` : `${free}h still free across the team this sprint.`
   const big = state === 'red' ? `-${overflow}h` : `${free - hours}h`
-  const caption = state === 'red' ? `short for ${name.toLowerCase()} in Sprint 3.` : name ? `still free across the team after ${name.toLowerCase()}.` : 'still free across the team in Sprint 3.'
+  const caption = state === 'red' ? `short for ${name} in Sprint 3.` : name ? `still free across the team after ${name}.` : 'still free across the team in Sprint 3.'
 
   const shownPlanned = Math.round(fill * nPlanned)
   const nProject = Math.round(fits / perDot)
@@ -115,7 +115,7 @@ function Stage({ reduce }) {
           </div>
           <div className="flex flex-col gap-1.5 md:hidden">
             {presets.map((p, i) => (
-              <span key={p.name} className={`text-[12.5px] transition-colors ${i === k ? 'text-ink' : 'text-ink/35'}`}>{p.name} <span className="font-mono text-[10.5px] opacity-60">{p.h}h</span></span>
+              <span key={p.name} className={`text-[12.5px] transition-colors ${i === k ? 'font-medium text-ink' : 'text-ink/65'}`}>{p.name} <span className="font-mono text-[10.5px]">{p.h}h</span></span>
             ))}
           </div>
         </div>

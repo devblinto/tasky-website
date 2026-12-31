@@ -19,7 +19,7 @@ export default function Problem() {
   useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.38 ? 0 : v < 0.7 ? 1 : 2))
 
   const circles = (
-    <div className="relative mt-14 w-full overflow-hidden md:mt-20" aria-hidden>
+    <div className="relative mt-14 w-full overflow-hidden py-[2vw] md:mt-20" aria-hidden>
       <div className="mx-[-6%] flex items-center justify-between gap-[2.2vw] sm:mx-[-4%]">
         {DAYS.map((d, i) => {
           const on = i === ACTIVE[step]
@@ -69,7 +69,7 @@ export default function Problem() {
             </AnimatePresence>
           </div>
           <AnimatePresence mode="wait">
-            <motion.span key={step} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35, ease }} className={`mt-2 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13.5px] ring-1 ${step === 2 ? 'bg-amber/10 text-amber ring-amber/30' : step === 1 ? 'bg-red/5 text-red ring-red/25' : 'bg-cream text-ink/70 ring-ink/10'}`}>
+            <motion.span key={step} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35, ease }} className={`mt-2 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13.5px] ring-1 ${step === 2 ? 'bg-amber/10 text-amber-ink ring-amber/30' : step === 1 ? 'bg-red/5 text-red-ink ring-red/25' : 'bg-cream text-ink/70 ring-ink/10'}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${step === 2 ? 'bg-amber' : step === 1 ? 'bg-red' : 'bg-green'}`} />
               {STATUS[step]}
             </motion.span>

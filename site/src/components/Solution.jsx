@@ -62,8 +62,8 @@ export default function Solution() {
         <div className="flex flex-col items-center text-center">
           <Reveal><h2 className="display max-w-[18ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem]">Keep the Plan Moving, Even When Work Changes.</h2></Reveal>
           <Reveal delay={0.08}>
-            <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.45] text-ink/75 md:text-[20px]">Tasky is designed to bring projects, tasks, people and working hours into one workspace.</p>
-            <p className="mt-3 max-w-[56ch] text-[17px] leading-[1.45] text-ink/75 md:text-[20px]">See where work stands, understand your team's availability and decide what needs to happen next.</p>
+            <p className="mt-5 max-w-[56ch] text-balance text-[17px] leading-[1.45] text-ink/75 md:text-[20px]">Tasky is designed to bring projects, tasks, people and working hours into one workspace.</p>
+            <p className="mt-3 max-w-[56ch] text-balance text-[17px] leading-[1.45] text-ink/75 md:text-[20px]">See where work stands, understand your team's availability and decide what needs to happen next.</p>
           </Reveal>
         </div>
 
@@ -92,12 +92,12 @@ export default function Solution() {
                               <li key={a} className="flex items-center gap-3 border-b border-ink/10 py-3 text-[15px] last:border-0">
                                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-deep" />
                                 <span className="min-w-0 flex-1 truncate">{a}</span>
-                                <span className="font-mono text-[12px] text-ink-3">{b}</span>
+                                <span className="font-mono text-[12px] text-ink-2">{b}</span>
                               </li>
                             ))}
                           </ul>
                           <div className="rounded-2xl bg-cream/60 p-4 sm:p-5">
-                            <div className="mb-3 flex items-center justify-between text-[12.5px] text-ink-3">
+                            <div className="mb-3 flex items-center justify-between text-[12.5px] text-ink-2">
                               <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-sm bg-blue" />Noor Studio</span>
                               <span>{r.meta}</span>
                             </div>

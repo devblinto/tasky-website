@@ -40,7 +40,7 @@ function FootLink({ href, children, external }) {
   // the arrow stays on the same line as the last word
   const cut = children.lastIndexOf(' ') + 1
   return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="text-[15px] text-cream transition-opacity hover:opacity-70">
+    <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-block py-2.5 text-[15px] text-cream md:py-1.5 transition-opacity hover:opacity-70">
       {children.slice(0, cut)}
       <span className="whitespace-nowrap">{children.slice(cut)}{external && <svg viewBox="0 0 16 16" className="ml-1 inline h-3 w-3 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11l6-6M6 5h5v5" /></svg>}</span>
     </a>
@@ -57,8 +57,8 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {columns.map(([title, links]) => (
               <div key={title}>
-                <div className="text-[14px] text-cream/55">{title}</div>
-                <ul className="mt-5 space-y-3">
+                <div className="text-[14px] text-cream/80">{title}</div>
+                <ul className="mt-2.5 md:mt-3.5">
                   {links.map(([href, label, ext]) => <li key={label}><FootLink href={href} external={ext}>{label}</FootLink></li>)}
                 </ul>
               </div>
@@ -68,7 +68,7 @@ export default function Footer() {
         <div className="flex flex-col gap-3 border-t border-cream/15 py-6 text-[13.5px] text-cream/70 sm:flex-row sm:items-center sm:justify-between">
           <span>© {year} Blinto LLC</span>
           <span>Tasky is in development</span>
-          <a href="#top" className="text-cream hover:opacity-70">Back to top ↑</a>
+          <a href="#top" className="-my-2.5 self-start py-2.5 text-cream hover:opacity-70 sm:self-auto">Back to top ↑</a>
         </div>
         <div className="pt-6 md:pt-10">
           <GiantLogo />

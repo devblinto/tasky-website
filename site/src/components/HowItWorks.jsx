@@ -43,7 +43,7 @@ function PlanViz() {
       <div className="mt-4 space-y-2">
         {items.map((it, i) => (
           <motion.div key={it.id} layout transition={spring} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 ring-1 ring-line sm:gap-3">
-            <span className="font-mono text-[11px] text-ink-4">{i + 1}</span>
+            <span className="font-mono text-[11px] text-ink-3">{i + 1}</span>
             <span className="flex-1 truncate text-[13.5px] font-medium">{it.t}</span>
             <Flag color={it.p} />
             <span className="font-mono text-[11px] text-ink-3">{it.h}</span>
@@ -81,13 +81,13 @@ function ShareViz() {
                 <div className="absolute inset-y-0 left-0 rounded-full bg-ink/15" style={{ width: `${(base / cap) * 100}%` }} />
                 <motion.div className={`absolute inset-y-0 rounded-full ${over ? 'bg-red' : 'bg-blue'}`} initial={false} animate={{ left: `${(base / cap) * 100}%`, width: extra ? `${(extra / cap) * 100}%` : '0%' }} transition={{ duration: 0.6, ease }} />
               </div>
-              <span className={`w-[64px] text-right font-mono text-[11px] ${over ? 'text-red' : 'text-ink-3'}`}>{total}h / {cap}h</span>
+              <span className={`w-[64px] text-right font-mono text-[11px] ${over ? 'text-red-ink' : 'text-ink-3'}`}>{total}h / {cap}h</span>
             </div>
           )
         })}
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={phase} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }} className={`mt-4 rounded-lg px-3 py-2 text-[12.5px] ${phase === 0 ? 'bg-red/10 text-red' : 'bg-green/10 text-green'}`}>
+        <motion.div key={phase} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }} className={`mt-4 rounded-lg px-3 py-2 text-[12.5px] ${phase === 0 ? 'bg-red/10 text-red-ink' : 'bg-green/10 text-green-ink'}`}>
           {phase === 0 ? 'Omar would be at 42h of 40h. Try Yusuf instead.' : 'Assigned to Yusuf. Everyone stays under capacity.'}
         </motion.div>
       </AnimatePresence>
@@ -166,7 +166,7 @@ function ReflectViz() {
           <motion.span initial={{ opacity: 0, x: -6 }} animate={inView ? { opacity: 1, x: 0 } : {}} transition={{ delay: 1.1, duration: 0.4 }} className="rounded-md bg-blue/10 px-1.5 py-0.5 text-[11px] text-blue">→ Sprint 4</motion.span>
         </div>
       </div>
-      <motion.div initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ delay: 1.4 }} className="mt-3 flex items-center gap-2 text-[12.5px] text-green">
+      <motion.div initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ delay: 1.4 }} className="mt-3 flex items-center gap-2 text-[12.5px] text-green-ink">
         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-green"><Check className="h-2.5 w-2.5" /></span>
         Sprint 3 closed. Estimates were 8% under, so Sprint 4 plans at 44h.
       </motion.div>

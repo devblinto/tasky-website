@@ -18,6 +18,10 @@
   --color-amber: #f59e0b;
   --color-red: #ef4444;
   --color-green: #10b981;
+  /* The same three, dark enough to read as text on a light tint */
+  --color-amber-ink: #92400e;
+  --color-red-ink: #b91c1c;
+  --color-green-ink: #047857;
   --color-violet: #7c5cff;
 
   --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -39,6 +43,10 @@ body {
   text-rendering: optimizeLegibility;
   font-weight: 400;
 }
+
+/* No single word left alone on the last line */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 ::selection { background: #168bff; color: #fff; }
 

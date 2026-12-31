@@ -32,6 +32,8 @@ export default function Hero() {
   const headRef = useRef(null)
   const cardRef = useRef(null)
   const start = useMotionValue(typeof window === 'undefined' ? 0 : window.innerHeight * 0.52)
+  const videoY = useTransform([p, start], ([v, from]) => lerp(v, 0, 0.48, from, 0))
+  // Measured after videoY is set up: effects run in order, and a value set before videoY listens would be missed.
   useLayoutEffect(() => {
     if (reduce) return
     const measure = () => {
@@ -46,7 +48,6 @@ export default function Hero() {
     ro.observe(cardRef.current)
     return () => ro.disconnect()
   }, [reduce, start])
-  const videoY = useTransform([p, start], ([v, from]) => lerp(v, 0, 0.48, from, 0))
   const videoScale = useTransform(p, (v) => lerp(v, 0, 0.48, 0.94, 1))
   // Hand-off: the next section rises over the hero as a sheet while the shell recedes, dims and drifts up behind it.
   const shellScale = useTransform(p, (v) => lerp(v, 0.73, 1, 1, 0.9))
@@ -93,9 +94,9 @@ export default function Hero() {
       <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream will-change-transform">
         {head}
 
-        <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-5 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8 md:pt-[88px] md:pb-6">
+        <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-5 top-0 z-20 flex h-full items-center justify-center pb-3 pt-[76px] will-change-transform sm:inset-x-8 md:pb-6 md:pt-[88px]">
           {/* As wide as the header. The screen's height is what is left under the header, minus the card's footer bar. */}
-          <div ref={cardRef} className="relative w-full max-w-[1280px] md:[--screen-max:calc(100vh-158px)]">
+          <div ref={cardRef} className="relative w-full max-w-[1280px] [--screen-max:calc(100vh-136px)] md:[--screen-max:calc(100vh-158px)]">
             {video}
           </div>
         </motion.div>

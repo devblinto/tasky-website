@@ -76,7 +76,7 @@ export default function Features() {
             </div>
 
             {/* Stage. Phrase, copy and the live mock of the active feature, crossfading between them. */}
-            <div className="relative min-h-[460px] overflow-hidden rounded-[24px] bg-ink text-cream md:min-h-[520px] lg:min-h-[650px] xl:min-h-[520px] md:rounded-[32px]">
+            <div className="relative min-h-[510px] sm:min-h-[540px] overflow-hidden rounded-[24px] bg-ink text-cream md:min-h-[520px] lg:min-h-[650px] xl:min-h-[520px] md:rounded-[32px]">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_90%,rgba(22,139,255,.28),transparent_55%)]" aria-hidden />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div

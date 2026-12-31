@@ -3,11 +3,13 @@ import { motion, useInView } from 'motion/react'
 
 /* The Tasky workspace in the hero. On wide screens this is the real app: a built
    copy lives in public/app (see app-embed/README.md) and runs in a frame, drawn
-   1440 wide and scaled to fit. Until it is up, and on phones, eight captured
-   screens stand in, with their sidebar live. */
+   1440 wide and scaled to fit. Until it is up, eight captured screens stand in,
+   with their sidebar live. Phones get captures of the app's own phone layout
+   (img/tour/phone, 390 x 600), where a tap opens the next one. */
 const W = 1440
 const H = 900
 const APP = '/app/index.html'
+// wide: left out on phones, where the screen is too sparse or too cramped to show
 const SCREENS = [
   { id: 'dashboard', name: 'Dashboard' },
   { id: 'inbox', name: 'Inbox' },
@@ -15,14 +17,19 @@ const SCREENS = [
   { id: 'managed-by-me', name: 'Managed by Me' },
   { id: 'timesheet', name: 'Timesheet' },
   { id: 'workload', name: 'Workload' },
-  { id: 'sprints', name: 'Sprints' },
-  { id: 'team', name: 'Team' },
+  { id: 'sprints', name: 'Sprints', wide: true },
+  { id: 'team', name: 'Team', wide: true },
 ]
 // Sidebar rows in the capture: same x, width and height, 38px apart.
 const ROW = { x: 12, y0: 84, step: 38, w: 215, h: 36 }
 const rowOf = (i) => ({ x: ROW.x, y: ROW.y0 + ROW.step * i, w: ROW.w, h: ROW.h })
 const WALK = [0, 6, 5, 2, 4, 1, 7, 3] // the order the tour visits screens on its own
 const EVERY = 4200
+const PHONE = '(max-width: 639px)'
+const onPhone = () => window.matchMedia(PHONE).matches
+const shown = (i) => !(SCREENS[i].wide && onPhone())
+const after = (list, at) => { do { at = (at + 1) % list.length } while (!shown(list[at])); return at }
+const ALL = SCREENS.map((_, i) => i)
 
 const clock = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })
 const today = () => new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -43,7 +50,7 @@ export default function Tour({ reduce = false }) {
   const walkIdx = useRef(0)
 
   // Every screen is fetched once the first one is on, so a switch never waits on the network.
-  useEffect(() => { SCREENS.slice(1).forEach((s) => { const im = new Image(); im.src = `/img/tour/${s.id}.webp` }) }, [])
+  useEffect(() => { const dir = onPhone() ? 'phone/' : ''; SCREENS.forEach((s, i) => { if (!i || !shown(i)) return; const im = new Image(); im.src = `/img/tour/${dir}${s.id}.webp` }) }, [])
 
   useEffect(() => { const id = setInterval(() => setTime(clock()), 1000); return () => clearInterval(id) }, [])
 
@@ -103,7 +110,7 @@ export default function Tour({ reduce = false }) {
     let t2
     const id = setInterval(() => {
       if (Date.now() < pausedUntil.current) return
-      walkIdx.current = (walkIdx.current + 1) % WALK.length
+      walkIdx.current = after(WALK, walkIdx.current)
       const next = WALK[walkIdx.current]
       const r = rowOf(next)
       setCursor({ x: r.x + 40 + Math.random() * 60, y: r.y + r.h / 2 + (Math.random() - 0.5) * 8 })
@@ -116,12 +123,13 @@ export default function Tour({ reduce = false }) {
 
   return (
     <div ref={ref} className="overflow-hidden rounded-[20px] bg-deep-2 ring-1 ring-cream/10 md:rounded-[28px]">
-      <div ref={frame} className="relative aspect-[16/10] max-h-[var(--screen-max,none)] w-full overflow-hidden bg-white" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
+      <div ref={frame} className="relative aspect-[390/600] max-h-[var(--screen-max,none)] w-full overflow-hidden bg-white sm:aspect-[16/10]" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
         {/* The captures keep their own shape, so their sidebar lines up; a shorter frame crops the bottom. */}
-        <div className="absolute inset-x-0 top-0 aspect-[16/10]">
+        <div className="absolute inset-x-0 top-0 aspect-[390/600] sm:aspect-[16/10]" onClick={() => { if (onPhone()) pick(after(ALL, active)) }}>
         {SCREENS.map((s, i) => (
+          <picture key={s.id}>
+          {!s.wide && <source media={PHONE} srcSet={`/img/tour/phone/${s.id}.webp`} />}
           <img
-            key={s.id}
             src={`/img/tour/${s.id}.webp`}
             width={W * 2} height={H * 2}
             alt={i === active ? `The Tasky ${s.name} screen` : ''}
@@ -130,6 +138,7 @@ export default function Tour({ reduce = false }) {
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${i === active && !live ? 'opacity-100' : 'opacity-0'}`}
             aria-hidden={i !== active || live}
           />
+          </picture>
         ))}
 
         {!live && SCREENS.map((s, i) => {
@@ -153,7 +162,7 @@ export default function Tour({ reduce = false }) {
             initial={{ opacity: 0, left: '40%', top: '55%' }}
             animate={{ opacity: 1, left: pct(cursor.x, W), top: pct(cursor.y, H) }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute z-20 h-[2.4%] w-auto drop-shadow-[0_2px_4px_rgba(0,0,0,.35)]"
+            className="pointer-events-none absolute z-20 h-[2.4%] max-sm:hidden w-auto drop-shadow-[0_2px_4px_rgba(0,0,0,.35)]"
             viewBox="0 0 16 20" aria-hidden
           >
             <path d="M1 1l5.5 15 2.2-6.1L15 7.7 1 1z" fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
@@ -187,7 +196,7 @@ export default function Tour({ reduce = false }) {
           <>
             <div className="flex items-center gap-1.5">
               {SCREENS.map((s, i) => (
-                <button key={s.id} type="button" onClick={() => pick(i)} aria-label={s.name} className={`h-1 rounded-full transition-all duration-500 ${i === active ? 'w-6 bg-blue' : 'w-2.5 bg-cream/20 hover:bg-cream/40'}`} />
+                <button key={s.id} type="button" onClick={() => pick(i)} aria-label={s.name} className={`${s.wide ? 'max-sm:hidden' : ''} relative h-1 rounded-full transition-all before:absolute before:-inset-x-[3px] before:-inset-y-4 duration-500 ${i === active ? 'w-6 bg-blue' : 'w-2.5 bg-cream/20 hover:bg-cream/40'}`} />
               ))}
             </div>
             <span className="hidden sm:inline">The Tasky workspace</span>

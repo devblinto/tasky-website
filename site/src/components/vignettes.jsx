@@ -28,7 +28,7 @@ export function TaskListViz() {
     <div ref={ref} className="@container rounded-2xl bg-white ring-1 ring-line ">
       <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
         <div className="flex items-center gap-2 text-[12.5px] font-medium"><span className="h-2 w-2 rounded-sm bg-blue" /> Website · To do</div>
-        <div className="flex gap-1 font-mono text-[10px] text-ink-3"><span className="rounded bg-surface px-1.5 py-0.5">List</span><span className="px-1.5 py-0.5">Board</span></div>
+        <div className="flex gap-1 font-mono text-[10px] text-ink-2"><span className="rounded bg-surface px-1.5 py-0.5">List</span><span className="px-1.5 py-0.5">Board</span></div>
       </div>
       {rows.map((r, i) => {
         const done = i < step
@@ -204,8 +204,8 @@ export function OutcomeViz() {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {[['Tasks done', 75, '%'], ['Outcome achieved', 4, ' / 5'], ['Out of sprint', 3, ''], ['Hours logged', 212, 'h']].map(([l, n, s]) => (
-          <div key={l} className="rounded-2xl bg-white p-4 ring-1 ring-line ">
+        {[['Tasks done', 75, '%'], ['Outcome achieved', 4, ' / 5'], ['Out of sprint', 3, ''], ['Hours logged', 212, 'h']].map(([l, n, s], i) => (
+          <div key={l} className={`${i > 1 ? 'max-md:hidden' : ''} rounded-2xl bg-white p-4 ring-1 ring-line`}>
             <div className="text-[11px] text-ink-3">{l}</div>
             <div className="mt-1 font-display text-[26px] font-medium leading-none"><Counter to={n} suffix={s} /></div>
           </div>
