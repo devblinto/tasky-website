@@ -37,10 +37,12 @@ function GiantLogo() {
 }
 
 function FootLink({ href, children, external }) {
+  // the arrow stays on the same line as the last word
+  const cut = children.lastIndexOf(' ') + 1
   return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-flex items-center gap-1 text-[15px] text-cream transition-opacity hover:opacity-70">
-      {children}
-      {external && <svg viewBox="0 0 16 16" className="h-3 w-3 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11l6-6M6 5h5v5" /></svg>}
+    <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="text-[15px] text-cream transition-opacity hover:opacity-70">
+      {children.slice(0, cut)}
+      <span className="whitespace-nowrap">{children.slice(cut)}{external && <svg viewBox="0 0 16 16" className="ml-1 inline h-3 w-3 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11l6-6M6 5h5v5" /></svg>}</span>
     </a>
   )
 }

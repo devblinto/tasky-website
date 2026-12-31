@@ -106,17 +106,18 @@ function MoveViz() {
     { id: 'w', t: 'Launch email', col: 0, p: PEOPLE[1] },
   ]
   return (
-    <div ref={ref} className="w-full">
-      <div className="grid grid-cols-3 gap-2">
+    <div ref={ref} className="@container w-full">
+      {/* Columns sit side by side when there is room for the task names, stacked when there is not */}
+      <div className="grid grid-cols-1 gap-2 @[400px]:grid-cols-3">
         {cols.map((c, ci) => (
-          <div key={c} className="min-h-[150px] rounded-lg bg-white p-2 ring-1 ring-line">
+          <div key={c} className="rounded-lg bg-white p-2 ring-1 ring-line @[400px]:min-h-[150px]">
             <div className="flex items-center justify-between px-1 text-[11px] text-ink-3">
               <span>{c}</span>
               <span className="font-mono">{cards.filter((k) => k.col === ci).length}</span>
             </div>
-            <div className="mt-2 space-y-2">
+            <div>
               {cards.filter((k) => k.col === ci).map((k) => (
-                <motion.div key={k.id} layoutId={`mv-${k.id}`} transition={spring} className={`rounded-md px-2 py-1.5 text-[12px] ring-1 ring-line ${ci === 2 ? 'bg-surface text-ink-3 line-through' : 'bg-white'}`}>
+                <motion.div key={k.id} layoutId={`mv-${k.id}`} transition={spring} className={`mt-2 rounded-md px-2 py-1.5 text-[12px] ring-1 ring-line ${ci === 2 ? 'bg-surface text-ink-3 line-through' : 'bg-white'}`}>
                   <div className="flex items-center justify-between gap-1">
                     <span className="truncate">{k.t}</span>
                     <Avatar name={k.p.name} color={k.p.color} size={16} />
@@ -149,7 +150,7 @@ function ReflectViz() {
         {stats.map((s, i) => (
           <div key={s.l} className="rounded-lg bg-white p-3 ring-1 ring-line">
             <div className="text-[11px] text-ink-3">{s.l}</div>
-            <div className="mt-1 font-display text-[20px] font-semibold tracking-tight">{s.v}</div>
+            <div className="mt-1 whitespace-nowrap font-display text-[20px] font-semibold tracking-tight">{s.v}</div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface">
               <motion.div className="h-full rounded-full bg-blue" initial={{ width: 0 }} animate={inView ? { width: `${s.w}%` } : {}} transition={{ duration: 0.9, delay: 0.2 + i * 0.1, ease }} />
             </div>
@@ -166,7 +167,7 @@ function ReflectViz() {
         </div>
       </div>
       <motion.div initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}} transition={{ delay: 1.4 }} className="mt-3 flex items-center gap-2 text-[12.5px] text-green">
-        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-green"><Check className="h-2.5 w-2.5" /></span>
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-green"><Check className="h-2.5 w-2.5" /></span>
         Sprint 3 closed. Estimates were 8% under, so Sprint 4 plans at 44h.
       </motion.div>
     </div>
@@ -179,7 +180,7 @@ function StepCard({ i, s }) {
   const Viz = VIZ[i]
   return (
     <Reveal delay={(i % 2) * 0.1} y={24} className="h-full">
-      <div className="flex h-full flex-col p-6 sm:p-8 md:p-10">
+      <div className="flex h-full flex-col p-5 sm:p-8 md:p-10">
         <div className="flex items-start gap-5">
           <span className="display text-[2.4rem] leading-none text-ink/25 md:text-[2.8rem]">0{i + 1}</span>
           <div className="pt-1">
@@ -187,7 +188,7 @@ function StepCard({ i, s }) {
             <p className="mt-2 max-w-[34ch] text-[15.5px] leading-[1.5] text-ink/70">{s.d}</p>
           </div>
         </div>
-        <div className="mt-7 border border-ink/10 bg-white p-4 text-ink sm:p-5">
+        <div className="mt-7 border border-ink/10 bg-white p-3 text-ink sm:p-5">
           <div className="mb-3 flex items-center gap-2 text-[12px] text-ink-3">
             <span className="h-2 w-2 rounded-sm bg-blue" />
             <span>{s.hint}</span>
@@ -206,8 +207,8 @@ export default function HowItWorks() {
         <div className="flex flex-col items-center text-center">
           <Reveal><h2 className="display max-w-[18ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem]">Find a Better Rhythm for Your Team.</h2></Reveal>
         </div>
-        <Reveal delay={0.1} className="mt-4 hidden md:mt-6 md:block"><Connector branches={2} /></Reveal>
-        <div className="mt-10 grid border border-ink/10 md:mt-0 md:grid-cols-2 [&>*]:border-ink/10 [&>*:not(:last-child)]:border-b md:[&>*:nth-child(odd)]:border-r md:[&>*:nth-child(-n+2)]:border-b md:[&>*:nth-child(n+3)]:border-b-0">
+        <Reveal delay={0.1} className="mt-6 hidden lg:block"><Connector branches={2} /></Reveal>
+        <div className="mt-10 grid grid-cols-1 border border-ink/10 lg:mt-0 lg:grid-cols-2 [&>*]:border-ink/10 [&>*:not(:last-child)]:border-b lg:[&>*:nth-child(odd)]:border-r lg:[&>*:nth-child(-n+2)]:border-b lg:[&>*:nth-child(n+3)]:border-b-0">
           {steps.map((s, i) => <StepCard key={s.t} i={i} s={s} />)}
         </div>
       </div>

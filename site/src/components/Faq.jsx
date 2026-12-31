@@ -30,7 +30,7 @@ export default function Faq() {
                 <AnimatePresence initial={false}>
                   {active && (
                     <motion.div key="a" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
-                      <p className="max-w-[58ch] pb-7 pl-[calc(2.2em+1.25rem)] text-[16px] leading-[1.55] text-ink/75 md:pl-[calc(2.2em+2rem)] md:text-[17px]">{a}</p>
+                      <p className="max-w-[66ch] pb-7 pl-[5.65rem] text-[16px] leading-[1.55] text-ink/75 md:pl-[7.28rem] md:text-[17px]">{a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

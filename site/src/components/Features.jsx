@@ -49,9 +49,9 @@ export default function Features() {
         <Reveal><h2 className="display max-w-[14ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem]">Follow Every Step of Your Team's Work.</h2></Reveal>
 
         <Reveal delay={0.1} y={36} className="mt-10 md:mt-14">
-          <div ref={ref} className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+          <div ref={ref} className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
             {/* Index. A hairline list on large screens, a swipeable strip on small ones. */}
-            <div ref={strip} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+            <div ref={strip} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0">
               {features.map((it, i) => {
                 const on = i === active
                 return (
@@ -85,7 +85,7 @@ export default function Features() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12, transition: { duration: 0.25, ease } }}
                   transition={{ duration: 0.45, ease }}
-                  className="relative grid h-full gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-8 md:p-10"
+                  className="relative grid h-full grid-cols-1 gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-8 md:p-10"
                 >
                   <div>
                     <p className="text-[14px] text-cream/60">{f.title}</p>

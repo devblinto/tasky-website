@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useMotionValueEvent, useReducedMotion } from 'motion/react'
 import { Avatar, Reveal, Pill, ease, PEOPLE } from './ui'
 
@@ -41,9 +41,24 @@ function readScroll(v) {
   return { fill: 1, k, hours }
 }
 
+/* Screens the pinned stage can't fit on. They get the section unpinned, at its natural height. */
+const TOO_SMALL = '(max-height: 599px), (min-width: 768px) and (max-width: 1023px) and (max-height: 919px)'
+
 export default function Capacity() {
-  const ref = useRef(null)
   const reduce = useReducedMotion()
+  const [small, setSmall] = useState(() => window.matchMedia(TOO_SMALL).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(TOO_SMALL)
+    const update = () => setSmall(mq.matches)
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  const still = Boolean(reduce || small)
+  return <Stage key={String(still)} reduce={still} />
+}
+
+function Stage({ reduce }) {
+  const ref = useRef(null)
   const [s, setS] = useState({ fill: 0, k: -1, hours: 0 })
   const [pick, setPick] = useState(0)
 
@@ -84,12 +99,12 @@ export default function Capacity() {
   const stage = (
     <div className="container-x">
       <div className="flex flex-col items-center text-center">
-        <h2 className="display max-w-[18ch] text-[1.9rem] sm:text-[2.6rem] md:text-[3.2rem] lg:text-[3.5rem]">Before You Say Yes to Another Project</h2>
-        <p className="mt-3 hidden max-w-[48ch] text-[17px] leading-[1.45] text-ink/75 sm:block md:mt-5 md:text-[20px]">A new project comes in. Does your team have the time?</p>
+        <h2 className="display max-w-[18ch] text-[1.9rem] sm:text-[2.6rem] md:text-[3.2rem] lg:text-[3.5rem] lg:short:max-w-none lg:short:text-[2.8rem]">Before You Say Yes to Another Project</h2>
+        <p className="mt-3 hidden max-w-[48ch] text-[17px] leading-[1.45] text-ink/75 sm:block md:mt-5 md:text-[20px] lg:short:mt-3">A new project comes in. Does your team have the time?</p>
       </div>
 
-      <div className="mt-8 grid gap-6 md:mt-12 md:grid-cols-[1fr_1.1fr] md:gap-10 lg:mt-16 lg:grid-cols-[1fr_1fr_1.1fr] lg:gap-12">
-        <div className="order-2 flex items-end justify-between gap-4 md:order-none md:flex-col md:items-stretch md:justify-start">
+      <div className="mt-8 grid grid-cols-1 gap-6 short:mt-5 short:gap-4 md:mt-12 md:grid-cols-[1fr_1.1fr] md:gap-10 lg:mt-16 lg:short:mt-8 lg:short:gap-12 lg:grid-cols-[1fr_1fr_1.1fr] lg:gap-12">
+        <div className="order-2 flex items-end justify-between gap-4 md:order-1 lg:order-none md:flex-col md:items-stretch md:justify-start">
           <div className="hidden flex-wrap gap-2 md:flex">
             <Pill tone="ghost">Sprint 3</Pill>
             <Pill tone="ghost">Capacity</Pill>
@@ -105,8 +120,8 @@ export default function Capacity() {
           </div>
         </div>
 
-        <div className="order-1 flex items-center justify-center md:order-last lg:order-none">
-          <div className="grid w-full max-w-[250px] grid-cols-10 gap-[5px] sm:max-w-[320px] sm:gap-2 lg:max-w-[380px]" aria-label="Team capacity this sprint, each dot is about one and a quarter hours">
+        <div className="order-1 flex items-center justify-center md:order-2 md:justify-end lg:order-none lg:justify-center">
+          <div className="grid w-full max-w-[250px] grid-cols-10 gap-[5px] max-sm:short:max-w-[200px] sm:max-w-[320px] sm:gap-2 lg:max-w-[380px]" aria-label="Team capacity this sprint, each dot is about one and a quarter hours">
             {dots.map((d, i) => (
               <motion.span
                 key={i}
@@ -162,7 +177,7 @@ export default function Capacity() {
 
   if (reduce) {
     return (
-      <section id="capacity" className="rule py-24 md:py-32">
+      <section ref={ref} id="capacity" className="rule py-24 md:py-32">
         {stage}
         <div className="mt-14 md:mt-20">{closing}</div>
       </section>
@@ -172,7 +187,7 @@ export default function Capacity() {
   return (
     <section id="capacity" className="rule">
       <div ref={ref} className="relative h-[420vh]">
-        <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden py-16 md:py-20">{stage}</div>
+        <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pb-4 pt-[84px] md:pb-6 md:pt-[88px]">{stage}</div>
       </div>
       <div className="pb-24 md:pb-32">{closing}</div>
     </section>

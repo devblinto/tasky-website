@@ -42,7 +42,11 @@ body {
 
 ::selection { background: #168bff; color: #fff; }
 
-@utility container-x { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8; }
+/* 1280px of content, the same width as the header and the hero card, plus the side margins */
+@utility container-x { @apply mx-auto w-full max-w-[1344px] px-5 sm:px-8; }
+
+/* Screens too short for the pinned capacity section at its full size */
+@custom-variant short (@media (max-height: 760px));
 
 .display { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1; font-weight: 400; }
 .display-md { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1.04; font-weight: 400; }

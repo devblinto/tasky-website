@@ -16,7 +16,7 @@ export default function FinalCta() {
               <a href="https://tasky-app.teamblinto.workers.dev" target="_blank" rel="noreferrer" className="btn-ghost text-cream/80 hover:bg-cream/10 hover:text-cream">Explore the preview</a>
             </Reveal>
           </div>
-          <div className="relative flex items-end px-5 pt-10 sm:px-8 lg:pt-14 lg:pr-12">
+          <div className="relative flex items-end px-7 pb-7 pt-4 sm:px-10 sm:pb-10 md:px-12 md:pb-12 lg:pl-8 lg:pt-14">
             <Week reduce={reduce} className="relative w-full" />
           </div>
         </div>
