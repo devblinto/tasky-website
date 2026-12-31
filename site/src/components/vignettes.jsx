@@ -22,27 +22,27 @@ export function TaskListViz() {
     { t: 'Plan the website launch', who: 0, p: '#ef4444', d: 'Today' },
     { t: 'Prepare the environment', who: 2, p: '#168bff', d: 'Tomorrow' },
     { t: 'Check accessibility', who: 3, p: '#9aa6b8', d: 'No date' },
-    { t: 'Draft the launch newsletter', who: 1, p: '#168bff', d: 'Dec 21' },
+    { t: 'Draft the newsletter', who: 1, p: '#168bff', d: 'Dec 21' },
   ]
   return (
-    <div ref={ref} className="rounded-2xl bg-white ring-1 ring-line ">
-      <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+    <div ref={ref} className="@container rounded-2xl bg-white ring-1 ring-line ">
+      <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
         <div className="flex items-center gap-2 text-[12.5px] font-medium"><span className="h-2 w-2 rounded-sm bg-blue" /> Website · To do</div>
         <div className="flex gap-1 font-mono text-[10px] text-ink-3"><span className="rounded bg-surface px-1.5 py-0.5">List</span><span className="px-1.5 py-0.5">Board</span></div>
       </div>
       {rows.map((r, i) => {
         const done = i < step
         return (
-          <div key={r.t} className="flex items-center gap-3 border-b border-line/70 px-4 py-2.5 text-[13px] last:border-0">
+          <div key={r.t} className="flex items-center gap-2 border-b border-line/70 px-3 py-2.5 text-[13px] last:border-0 sm:gap-2.5 sm:px-3.5">
             <motion.span
               animate={{ background: done ? '#10b981' : '#ffffff', borderColor: done ? '#10b981' : '#9aa6b8' }}
-              className="flex h-4 w-4 items-center justify-center rounded-full border-2"
+              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
             >
               {done && <Check className="h-2.5 w-2.5" />}
             </motion.span>
             <motion.span animate={{ opacity: done ? 0.45 : 1 }} className={`flex-1 truncate font-medium ${done ? 'line-through' : ''}`}>{r.t}</motion.span>
             <Flag color={r.p} />
-            <span className="hidden font-mono text-[10.5px] text-ink-3 sm:inline">{r.d}</span>
+            <span className="hidden font-mono text-[10.5px] text-ink-3 @[316px]:inline">{r.d}</span>
             <Avatar name={PEOPLE[r.who].name} color={PEOPLE[r.who].color} size={20} />
           </div>
         )
@@ -189,7 +189,7 @@ export function OutcomeViz() {
   const segs = [['Completed', 18, '#10b981'], ['In review', 3, '#168bff'], ['Unplanned', 3, '#f59e0b'], ['Open', 4, '#e3e8f0']]
   const total = segs.reduce((a, s) => a + s[1], 0)
   return (
-    <div ref={ref} className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+    <div ref={ref} className="grid gap-4">
       <div className="rounded-2xl bg-white p-4 ring-1 ring-line ">
         <div className="flex items-center justify-between"><span className="text-[13px] font-medium">Sprint overview</span><span className="font-mono text-[10.5px] text-ink-3">Sprint 2 · completed</span></div>
         <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-surface">
@@ -197,9 +197,9 @@ export function OutcomeViz() {
             <motion.div key={l} style={{ background: c }} initial={{ width: 0 }} animate={inView ? { width: `${(n / total) * 100}%` } : {}} transition={{ duration: 1, delay: i * 0.15, ease }} />
           ))}
         </div>
-        <div className="mt-3 grid grid-cols-4 gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-1.5 sm:grid-cols-4 sm:gap-2">
           {segs.map(([l, n, c]) => (
-            <div key={l}><div className="flex items-center gap-1.5 whitespace-nowrap text-[10.5px] text-ink-3"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c }} />{l}</div><div className="font-display text-[20px] font-medium"><Counter to={n} /></div></div>
+            <div key={l} className="flex items-center justify-between sm:block"><div className="flex items-center gap-1.5 whitespace-nowrap text-[10.5px] text-ink-3"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: c }} />{l}</div><div className="font-display text-[15px] font-medium sm:text-[20px]"><Counter to={n} /></div></div>
           ))}
         </div>
       </div>

@@ -7,15 +7,16 @@ import { Check, ease } from './ui'
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 const CAP = 8
 const COLORS = ['#168bff', '#7c5cff', '#10b981', '#f59e0b', '#ff5c5c']
+/* Names are short on purpose: the blocks are one day wide */
 const TASKS = [
-  { id: 'a', t: 'Plan the website launch', h: 3, day: 0, c: 0 },
-  { id: 'b', t: 'Send monthly invoices', h: 2, day: 2, c: 3 },
-  { id: 'c', t: 'Fix checkout bug', h: 4, day: 3, c: 4 },
-  { id: 'd', t: 'Write launch email', h: 2, day: 3, c: 1, to: 1 },
-  { id: 'e', t: 'Set up product collections', h: 3, day: 3, c: 0 },
-  { id: 'f', t: 'Check accessibility', h: 2, day: 2, c: 2 },
-  { id: 'g', t: 'Draft the launch newsletter', h: 2, day: 3, c: 1, to: 4 },
-  { id: 'h', t: 'Review sprint goals', h: 1, day: 1, c: 2 },
+  { id: 'a', t: 'Website', h: 3, day: 0, c: 0 },
+  { id: 'b', t: 'Invoices', h: 2, day: 2, c: 3 },
+  { id: 'c', t: 'Checkout', h: 4, day: 3, c: 4 },
+  { id: 'd', t: 'Launch', h: 2, day: 3, c: 1, to: 1 },
+  { id: 'e', t: 'Collections', h: 3, day: 3, c: 0 },
+  { id: 'f', t: 'Site check', h: 2, day: 2, c: 2 },
+  { id: 'g', t: 'Newsletter', h: 2, day: 3, c: 1, to: 4 },
+  { id: 'h', t: 'Sprint', h: 1, day: 1, c: 2 },
 ]
 const N = TASKS.length
 const DROP = 440
@@ -63,7 +64,7 @@ export default function Week({ reduce = false, className = 'absolute inset-x-0 b
                         className="flex shrink-0 items-center overflow-hidden rounded-[7px] px-2 text-left text-[11.5px] font-medium leading-none text-white md:rounded-[9px] md:px-2.5 md:text-[12.5px]"
                       >
                         <span className="hidden truncate md:block">{t.t}</span>
-                        <span className="ml-auto hidden font-mono text-[10px] text-white/80 lg:block">{t.h}h</span>
+                        <span className="ml-auto hidden font-mono text-[10px] text-white/80 xl:block">{t.h}h</span>
                       </motion.div>
                     ))}
                   </AnimatePresence>

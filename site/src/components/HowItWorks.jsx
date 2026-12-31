@@ -42,7 +42,7 @@ function PlanViz() {
       <div className="mt-1 text-[14px] text-ink-2">Launch the new store before the holiday push.</div>
       <div className="mt-4 space-y-2">
         {items.map((it, i) => (
-          <motion.div key={it.id} layout transition={spring} className="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 ring-1 ring-line">
+          <motion.div key={it.id} layout transition={spring} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 ring-1 ring-line sm:gap-3">
             <span className="font-mono text-[11px] text-ink-4">{i + 1}</span>
             <span className="flex-1 truncate text-[13.5px] font-medium">{it.t}</span>
             <Flag color={it.p} />

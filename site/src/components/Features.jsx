@@ -76,7 +76,7 @@ export default function Features() {
             </div>
 
             {/* Stage. Phrase, copy and the live mock of the active feature, crossfading between them. */}
-            <div className="relative min-h-[460px] overflow-hidden rounded-[24px] bg-ink text-cream md:min-h-[520px] md:rounded-[32px]">
+            <div className="relative min-h-[460px] overflow-hidden rounded-[24px] bg-ink text-cream md:min-h-[520px] lg:min-h-[650px] xl:min-h-[520px] md:rounded-[32px]">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_90%,rgba(22,139,255,.28),transparent_55%)]" aria-hidden />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -85,14 +85,14 @@ export default function Features() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12, transition: { duration: 0.25, ease } }}
                   transition={{ duration: 0.45, ease }}
-                  className="relative grid h-full grid-cols-1 gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-8 md:p-10"
+                  className="relative grid h-full grid-cols-1 content-center gap-6 p-5 sm:p-8 md:grid-cols-[minmax(0,8fr)_minmax(0,13fr)] md:items-center md:gap-8 md:p-10 lg:grid-cols-1 xl:grid-cols-[minmax(0,8fr)_minmax(0,13fr)]"
                 >
                   <div>
                     <p className="text-[14px] text-cream/60">{f.title}</p>
                     <h3 className="display mt-3 max-w-[12ch] text-[2rem] sm:text-[2.4rem] md:text-[2.6rem]">{f.phrase}</h3>
                     <p className="mt-4 max-w-[32ch] text-[16px] leading-[1.5] text-cream/70 md:text-[17px]">{f.text}</p>
                   </div>
-                  <div className="rounded-2xl bg-cream p-4 text-ink shadow-[0_30px_80px_-30px_rgba(0,0,0,.6)] sm:p-5">
+                  <div className="rounded-2xl bg-cream p-3 text-ink shadow-[0_30px_80px_-30px_rgba(0,0,0,.6)] sm:p-4">
                     <Viz />
                   </div>
                 </motion.div>

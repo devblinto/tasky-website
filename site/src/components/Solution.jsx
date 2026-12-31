@@ -20,7 +20,7 @@ const rows = [
     list: [['Plan the website launch', 'Today'], ['Draft the newsletter', 'Wed'], ['Send monthly invoices', 'Thu']],
     panel: (
       <div className="space-y-2">{[['Plan the website launch', 'Today', 0, '#ef4444'], ['Draft the newsletter', 'Wed', 1, '#168bff'], ['Send monthly invoices', 'Thu', 2, '#f59e0b']].map(([t, d, w, c]) => (
-        <div key={t} className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-[13px] ring-1 ring-line"><span className="h-3.5 w-3.5 rounded-full border-2 border-ink-4" /><span className="truncate">{t}</span><span className="ml-auto flex items-center gap-2 font-mono text-[11px] text-ink-3"><Flag color={c} />{d}<Avatar name={PEOPLE[w].name} color={PEOPLE[w].color} size={16} /></span></div>
+        <div key={t} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[13px] ring-1 ring-line"><span className="h-3.5 w-3.5 shrink-0 rounded-full border-2 border-ink-4" /><span className="truncate">{t}</span><span className="ml-auto flex items-center gap-2 font-mono text-[11px] text-ink-3"><Flag color={c} />{d}<Avatar name={PEOPLE[w].name} color={PEOPLE[w].color} size={16} /></span></div>
       ))}</div>
     ),
   },
