@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Matter from 'matter-js'
 import { motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent, useReducedMotion, useAnimationFrame } from 'motion/react'
 import { ArrowDown, Avatar, Check, CtaPair, Flag, PEOPLE, Pill, ease } from './ui'
+import Tour from './Tour'
 
 const CALLOUTS = [
   { n: '01', t: 'Project & Task Management', d: 'Organize tasks, set priorities and assign responsibilities.', pos: 'left-0 top-[14%] -translate-x-[18%] xl:-translate-x-[40%]' },
@@ -165,49 +166,6 @@ const Pile = memo(function Pile({ progress }) {
   )
 })
 
-const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-
-/* The video and its footer own the playback state, so time ticks re-render only this frame. */
-function VideoFrame({ step, reduce }) {
-  const [ready, setReady] = useState(false)
-  const [t, setT] = useState(0)
-  const [dur, setDur] = useState(53)
-  return (
-    <div className="overflow-hidden rounded-[20px] bg-deep-2 ring-1 ring-cream/10 md:rounded-[28px]">
-      <div className="relative aspect-[16/9] bg-deep-2">
-        {!ready && <div className="absolute inset-0 bg-deep-2" />}
-        <video
-          className="h-full w-full object-cover"
-          src="/video/tasky-hero.mp4"
-          autoPlay muted loop playsInline preload="auto"
-          onCanPlay={() => setReady(true)}
-          onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
-          onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
-          aria-label="Screen recording of the Tasky workspace"
-        />
-      </div>
-      <div className="flex items-center gap-4 bg-[#17284a] px-4 py-3 text-[12.5px] text-cream/55 sm:px-5">
-        {!reduce && (
-          <div className="flex items-center gap-1.5">
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className={`h-1 rounded-full transition-all duration-500 ${i === step ? 'w-6 bg-blue' : 'w-2.5 bg-cream/20'}`} />
-            ))}
-          </div>
-        )}
-        <span className="hidden sm:inline">The Tasky workspace</span>
-        <span className="hidden text-cream/30 sm:inline">·</span>
-        <span className="hidden sm:inline">Dashboard, sprints and task planning</span>
-        <div className="ml-auto flex items-center gap-3">
-          <span className="font-mono tabular-nums">{fmt(t)} / {fmt(dur)}</span>
-          <div className="h-1 w-28 overflow-hidden rounded-full bg-cream/10 sm:w-40">
-            <div className="h-full bg-blue" style={{ width: `${(t / dur) * 100}%` }} />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export default function Hero() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
@@ -232,7 +190,7 @@ export default function Hero() {
   const shellRadius = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 40))
   const shellY = useTransform(p, (v) => lerp(v, 0.8, 1, 0, -56))
   const shellDim = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 0.55))
-  const video = <VideoFrame step={step} reduce={reduce} />
+  const video = <Tour reduce={reduce} />
 
   const head = (
     <motion.div style={reduce ? undefined : { opacity: headOpacity, y: headY }} className="container-x relative z-10 flex flex-col items-center pt-28 text-center will-change-transform sm:pt-32 md:pt-36">
@@ -274,7 +232,7 @@ export default function Hero() {
         <Pile progress={scrollYProgress} />
 
         <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-4 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8">
-          <div className="relative w-full" style={{ maxWidth: 'min(1120px, calc((100vh - 200px) * 16 / 9))' }}>
+          <div className="relative w-full" style={{ maxWidth: 'min(1120px, calc((100vh - 230px) * 16 / 10))' }}>
             {video}
 
             {CALLOUTS.map((c, i) => (
