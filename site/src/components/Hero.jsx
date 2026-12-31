@@ -1,14 +1,8 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Matter from 'matter-js'
-import { motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent, useReducedMotion, useAnimationFrame } from 'motion/react'
-import { ArrowDown, Avatar, Check, CtaPair, Flag, PEOPLE, Pill, ease } from './ui'
+import { motion, useScroll, useSpring, useTransform, useMotionValueEvent, useReducedMotion, useAnimationFrame } from 'motion/react'
+import { ArrowDown, Avatar, Check, CtaPair, Flag, PEOPLE, ease } from './ui'
 import Tour from './Tour'
-
-const CALLOUTS = [
-  { n: '01', t: 'Project & Task Management', d: 'Organize tasks, set priorities and assign responsibilities.', pos: 'left-0 top-[14%] -translate-x-[18%] xl:-translate-x-[40%]' },
-  { n: '02', t: 'Sprint Planning', d: 'Plan work across projects with clear sprint goals.', pos: 'right-0 top-[40%] translate-x-[18%] xl:translate-x-[40%]' },
-  { n: '03', t: 'Workload & Capacity Management', d: "See who's available before assigning more work.", pos: 'left-0 bottom-[16%] -translate-x-[18%] xl:-translate-x-[40%]' },
-]
 
 function Line({ children, i }) {
   return (
@@ -169,12 +163,10 @@ const Pile = memo(function Pile({ progress }) {
 export default function Hero() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const [step, setStep] = useState(0)
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   // Visual values follow a spring on the scroll position: wheel ticks and trackpad stutter are absorbed, and the motion glides to rest.
   const p = useSpring(scrollYProgress, { stiffness: 210, damping: 34, mass: 0.4, restDelta: 0.0005 })
-  useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.46 ? 0 : v < 0.58 ? 1 : v < 0.7 ? 2 : 3))
 
   // Eased ranges: each scroll-driven value drifts in and out of its range instead of snapping at the edges.
   const lerp = (v, a, b, from, to) => {
@@ -234,30 +226,6 @@ export default function Hero() {
         <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-4 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8">
           <div className="relative w-full" style={{ maxWidth: 'min(1120px, calc((100vh - 230px) * 16 / 10))' }}>
             {video}
-
-            {CALLOUTS.map((c, i) => (
-              <AnimatePresence key={c.n}>
-                {step > i && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 14, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    transition={{ duration: 0.5, ease }}
-                    className={`absolute hidden w-[250px] rounded-[18px] bg-cream p-4 text-ink shadow-[var(--shadow-frame)] md:block ${c.pos}`}
-                  >
-                    <Pill tone="ghost" size="sm">{c.n}</Pill>
-                    <div className="mt-2.5 text-[15px] leading-snug">{c.t}</div>
-                    <div className="mt-1 text-[13px] leading-relaxed text-ink-3">{c.d}</div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            ))}
-
-            <div className="mt-3 flex flex-wrap gap-2 md:hidden">
-              {CALLOUTS.map((c, i) => (
-                <span key={c.n} className={`rounded-full px-3 py-1.5 text-[12px] transition-colors duration-500 ${step > i ? 'bg-cream text-ink' : 'bg-cream/10 text-cream/60'}`}>{c.t}</span>
-              ))}
-            </div>
           </div>
         </motion.div>
 
