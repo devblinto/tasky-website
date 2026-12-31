@@ -73,7 +73,7 @@ export default function Nav() {
             ))}
           </ul>
 
-          <div className="hidden items-center gap-1.5 md:flex">
+          <div className="ml-auto mr-1.5 hidden items-center gap-1.5 md:flex lg:mx-0">
             <a href="#how-it-works" className={onDark ? 'btn-light' : 'btn-secondary'}>See how it works</a>
             <a href="https://tasky-app.teamblinto.workers.dev" target="_blank" rel="noreferrer" className="btn-primary">Explore the preview</a>
           </div>

@@ -55,6 +55,14 @@ p { text-wrap: pretty; }
 
 /* Screens too short for the pinned capacity section at its full size */
 @custom-variant short (@media (max-height: 760px));
+/* Three columns need a wide screen; an upright tablet keeps two, drawn larger */
+@custom-variant wide {
+  @media (min-width: 1024px) and (orientation: landscape) { @slot; }
+  @media (min-width: 1200px) { @slot; }
+}
+/* Upright tablets (also UPRIGHT in components/shape.js), and the big ones among them */
+@custom-variant upright (@media (min-width: 640px) and (max-width: 1199px) and (orientation: portrait));
+@custom-variant tall (@media (min-width: 900px) and (max-width: 1199px) and (min-height: 1250px) and (orientation: portrait));
 
 .display { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1; font-weight: 400; }
 .display-md { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1.04; font-weight: 400; }

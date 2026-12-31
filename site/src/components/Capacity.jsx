@@ -99,19 +99,19 @@ function Stage({ reduce }) {
   const stage = (
     <div className="container-x">
       <div className="flex flex-col items-center text-center">
-        <h2 className="display max-w-[18ch] text-[1.9rem] sm:text-[2.6rem] md:text-[3.2rem] lg:text-[3.5rem] lg:short:max-w-none lg:short:text-[2.8rem]">Before You Say Yes to Another Project</h2>
-        <p className="mt-3 hidden max-w-[48ch] text-[17px] leading-[1.45] text-ink/75 sm:block md:mt-5 md:text-[20px] lg:short:mt-3">A new project comes in. Does your team have the time?</p>
+        <h2 className="display max-w-[18ch] text-[1.9rem] sm:text-[2.6rem] md:text-[3.2rem] tall:text-[4.6rem] wide:text-[3.5rem] wide:short:max-w-none wide:short:text-[2.8rem]">Before You Say Yes to Another Project</h2>
+        <p className="mt-3 hidden max-w-[48ch] text-[17px] leading-[1.45] text-ink/75 sm:block md:mt-5 md:text-[20px] tall:text-[24px] wide:short:mt-3">A new project comes in. Does your team have the time?</p>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 short:mt-5 short:gap-4 md:mt-12 md:grid-cols-[1fr_1.1fr] md:gap-10 lg:mt-16 lg:short:mt-8 lg:short:gap-12 lg:grid-cols-[1fr_1fr_1.1fr] lg:gap-12">
-        <div className="order-2 flex items-end justify-between gap-4 md:order-1 lg:order-none md:flex-col md:items-stretch md:justify-start">
+      <div className="mt-8 grid grid-cols-1 gap-6 short:mt-5 short:gap-4 md:mt-12 tall:mt-20 md:grid-cols-[1fr_1.1fr] md:gap-10 wide:mt-16 wide:short:mt-8 wide:short:gap-12 wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)] wide:gap-12">
+        <div className="order-2 flex items-end justify-between gap-4 md:order-1 wide:order-none md:flex-col md:items-stretch md:justify-start">
           <div className="hidden flex-wrap gap-2 md:flex">
             <Pill tone="ghost">Sprint 3</Pill>
             <Pill tone="ghost">Capacity</Pill>
           </div>
           <div className="md:mt-auto md:pt-10">
-            <div className={`display text-[4.2rem] leading-none tracking-[-0.05em] tabular-nums transition-colors duration-300 sm:text-[6rem] lg:text-[9.5rem] ${state === 'red' ? 'text-red' : 'text-deep'}`}>{big}</div>
-            <p className="mt-2 max-w-[22ch] text-[13.5px] text-ink/70 sm:text-[15.5px] md:max-w-[26ch]">{caption}</p>
+            <div className={`display text-[4.2rem] leading-none tracking-[-0.05em] tabular-nums transition-colors duration-300 sm:text-[6rem] tall:text-[9.5rem] wide:text-[7.5rem] xl:wide:text-[9.5rem] ${state === 'red' ? 'text-red' : 'text-deep'}`}>{big}</div>
+            <p className="mt-2 max-w-[22ch] text-[13.5px] text-ink/70 sm:text-[15.5px] md:max-w-[26ch] tall:text-[19px]">{caption}</p>
           </div>
           <div className="flex flex-col gap-1.5 md:hidden">
             {presets.map((p, i) => (
@@ -120,8 +120,8 @@ function Stage({ reduce }) {
           </div>
         </div>
 
-        <div className="order-1 flex items-center justify-center md:order-2 md:justify-end lg:order-none lg:justify-center">
-          <div className="grid w-full max-w-[250px] grid-cols-10 gap-[5px] max-sm:short:max-w-[200px] sm:max-w-[320px] sm:gap-2 lg:max-w-[380px]" aria-label="Team capacity this sprint, each dot is about one and a quarter hours">
+        <div className="order-1 flex items-center justify-center md:order-2 md:justify-end wide:order-none wide:justify-center">
+          <div className="grid w-full max-w-[250px] grid-cols-10 gap-[5px] max-sm:short:max-w-[200px] sm:max-w-[320px] sm:gap-2 tall:max-w-[470px] tall:gap-3 wide:max-w-[380px]" aria-label="Team capacity this sprint, each dot is about one and a quarter hours">
             {dots.map((d, i) => (
               <motion.span
                 key={i}
@@ -133,16 +133,16 @@ function Stage({ reduce }) {
           </div>
         </div>
 
-        <div className="order-3 flex flex-col md:col-span-2 lg:order-none lg:col-span-1">
+        <div className="order-3 flex flex-col md:col-span-2 wide:order-none wide:col-span-1">
           <div className="hidden text-[13px] text-ink-3 md:block">Try a project</div>
           <div className="mt-3 hidden flex-wrap gap-2 md:flex">
             {presets.map((p, i) => (
-              <button key={p.name} onClick={() => jumpTo(i)} className={`h-10 rounded-full px-4 text-[14px] transition-colors ${i === k ? 'bg-ink text-cream' : 'bg-ink/5 text-ink hover:bg-ink/10'}`}>
+              <button key={p.name} onClick={() => jumpTo(i)} className={`h-10 rounded-full px-4 text-[14px] tall:h-12 tall:px-5 tall:text-[17px] transition-colors ${i === k ? 'bg-ink text-cream' : 'bg-ink/5 text-ink hover:bg-ink/10'}`}>
                 {p.name} <span className="font-mono text-[11px] opacity-60">{p.h}h</span>
               </button>
             ))}
           </div>
-          <div className="mt-6 hidden flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-ink-3 md:flex">
+          <div className="mt-6 hidden flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-ink-3 md:flex tall:text-[15px]">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-deep" />Planned</span>
             <span className="flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-full ${state === 'red' ? 'bg-red' : 'bg-blue'}`} />{name ?? 'New project'}</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-mist" />Free</span>
@@ -150,8 +150,8 @@ function Stage({ reduce }) {
           <div className="border-t border-ink/10 pt-4 md:mt-6 md:pt-5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={verdict} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }}>
-                <div className="display-md text-[1.4rem] sm:text-[1.7rem] md:text-[2rem]">{verdict}</div>
-                <p className="mt-1.5 text-[13.5px] text-ink/65 sm:text-[14.5px]">{detail}</p>
+                <div className="display-md text-[1.4rem] sm:text-[1.7rem] md:text-[2rem] tall:text-[2.6rem]">{verdict}</div>
+                <p className="mt-1.5 text-[13.5px] text-ink/65 wide:max-xl:min-h-[3em] sm:text-[14.5px] tall:text-[18px]">{detail}</p>
               </motion.div>
             </AnimatePresence>
             <div className="mt-4 flex items-center gap-2">

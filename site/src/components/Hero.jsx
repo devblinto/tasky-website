@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { motion, useMotionValue, useScroll, useSpring, useTransform, useReducedMotion } from 'motion/react'
 import { ArrowDown, CtaPair, ease } from './ui'
 import Tour from './Tour'
+import { useShape } from './shape'
 
 function Line({ children, i }) {
   return (
@@ -16,6 +17,7 @@ function Line({ children, i }) {
 export default function Hero() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
+  const upright = useShape() === 'tablet'
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   // Visual values follow a spring on the scroll position: wheel ticks and trackpad stutter are absorbed, and the motion glides to rest.
@@ -29,6 +31,7 @@ export default function Hero() {
   const headOpacity = useTransform(p, (v) => lerp(v, 0.04, 0.23, 1, 0))
   const headY = useTransform(p, (v) => lerp(v, 0.04, 0.23, 0, -80))
   // The card starts just over half a screen down, or lower where that would cover the buttons (short screens).
+  // Upright tablets have room to spare, so there it follows the buttons.
   const headRef = useRef(null)
   const cardRef = useRef(null)
   const start = useMotionValue(typeof window === 'undefined' ? 0 : window.innerHeight * 0.52)
@@ -40,14 +43,15 @@ export default function Hero() {
       const head = headRef.current, card = cardRef.current
       if (!head || !card) return
       const shrink = 0.06 * (card.offsetParent.offsetHeight / 2 - card.offsetTop) // it starts at 94% size
-      start.set(Math.max(window.innerHeight * 0.52, head.offsetTop + head.offsetHeight + 32 - card.offsetTop - shrink))
+      const under = head.offsetTop + head.offsetHeight - card.offsetTop - shrink
+      start.set(upright ? under + 56 : Math.max(window.innerHeight * 0.52, under + 32))
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(headRef.current)
     ro.observe(cardRef.current)
     return () => ro.disconnect()
-  }, [reduce, start])
+  }, [reduce, start, upright])
   const videoScale = useTransform(p, (v) => lerp(v, 0, 0.48, 0.94, 1))
   // Hand-off: the next section rises over the hero as a sheet while the shell recedes, dims and drifts up behind it.
   const shellScale = useTransform(p, (v) => lerp(v, 0.73, 1, 1, 0.9))

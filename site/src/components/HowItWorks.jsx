@@ -180,7 +180,7 @@ function StepCard({ i, s }) {
   const Viz = VIZ[i]
   return (
     <Reveal delay={(i % 2) * 0.1} y={24} className="h-full">
-      <div className="flex h-full flex-col p-5 sm:p-8 md:p-10">
+      <div className="flex h-full flex-col p-5 sm:p-8 md:p-10 lg:p-6 xl:p-10">
         <div className="flex items-start gap-5">
           <span className="display text-[2.4rem] leading-none text-ink/25 md:text-[2.8rem]">0{i + 1}</span>
           <div className="pt-1">
@@ -188,7 +188,7 @@ function StepCard({ i, s }) {
             <p className="mt-2 max-w-[34ch] text-[15.5px] leading-[1.5] text-ink/70">{s.d}</p>
           </div>
         </div>
-        <div className="mt-7 border border-ink/10 bg-white p-3 text-ink sm:p-5">
+        <div className="mt-7 border border-ink/10 bg-white p-3 text-ink sm:p-5 lg:p-3 xl:p-5">
           <div className="mb-3 flex items-center gap-2 text-[12px] text-ink-3">
             <span className="h-2 w-2 rounded-sm bg-blue" />
             <span>{s.hint}</span>

@@ -19,7 +19,7 @@ export default function Problem() {
   useMotionValueEvent(scrollYProgress, 'change', (v) => setStep(v < 0.38 ? 0 : v < 0.7 ? 1 : 2))
 
   const circles = (
-    <div className="relative mt-14 w-full overflow-hidden py-[2vw] md:mt-20" aria-hidden>
+    <div className="relative mt-14 w-full overflow-hidden py-[2vw] md:mt-20 upright:mt-[7vh]" aria-hidden>
       <div className="mx-[-6%] flex items-center justify-between gap-[2.2vw] sm:mx-[-4%]">
         {DAYS.map((d, i) => {
           const on = i === ACTIVE[step]
@@ -29,7 +29,7 @@ export default function Problem() {
               key={i}
               animate={{ scale: on ? 1.12 : 1, backgroundColor: on ? '#168bff' : '#1f4e7f', opacity: near || on ? 1 : 0.85 }}
               transition={{ duration: 0.6, ease }}
-              className="flex aspect-square w-[22vw] shrink-0 items-center justify-center rounded-full text-[clamp(13px,1.3vw,19px)] text-cream sm:w-[14vw] md:w-[11vw]"
+              className="flex aspect-square w-[22vw] shrink-0 items-center justify-center rounded-full text-[clamp(13px,1.3vw,19px)] text-cream sm:w-[14vw] md:w-[11vw] upright:w-[16vw] upright:text-[2.2vw]"
             >
               <span className={on ? 'text-ink' : 'text-cream/80'}>{d}</span>
             </motion.span>
@@ -57,11 +57,11 @@ export default function Problem() {
     <section ref={ref} className="relative z-20 -mt-[60vh] h-[300vh] rounded-t-[32px] bg-white shadow-[0_-30px_80px_-30px_rgba(16,32,57,.45)] md:rounded-t-[48px]">
       <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
         <div className="container-x flex flex-col items-center text-center">
-          <h2 className="display max-w-[20ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem]">Monday Starts With a Plan.</h2>
+          <h2 className="display max-w-[20ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem] upright:max-w-[12ch] upright:text-[min(9.6vw,6.5rem)]">Monday Starts With a Plan.</h2>
         </div>
         {circles}
-        <div className="container-x mt-10 flex flex-col items-center text-center md:mt-14">
-          <div className="relative h-[5.2em] w-full max-w-[52ch] text-[17px] leading-[1.45] text-ink/80 sm:h-[4.4em] md:text-[20px]">
+        <div className="container-x mt-10 flex flex-col items-center text-center md:mt-14 upright:mt-[6vh]">
+          <div className="relative h-[5.2em] w-full max-w-[52ch] text-[17px] leading-[1.45] text-ink/80 sm:h-[4.4em] md:text-[20px] upright:text-[max(20px,2.5vw)]">
             <AnimatePresence mode="wait">
               <motion.p key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.45, ease }} className="absolute inset-x-0 top-0">
                 {lines[step]}

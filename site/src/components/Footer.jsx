@@ -40,7 +40,7 @@ function FootLink({ href, children, external }) {
   // the arrow stays on the same line as the last word
   const cut = children.lastIndexOf(' ') + 1
   return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-block py-2.5 text-[15px] text-cream md:py-1.5 transition-opacity hover:opacity-70">
+    <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-block py-2.5 text-[15px] text-cream lg:py-1.5 transition-opacity hover:opacity-70">
       {children.slice(0, cut)}
       <span className="whitespace-nowrap">{children.slice(cut)}{external && <svg viewBox="0 0 16 16" className="ml-1 inline h-3 w-3 opacity-60" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11l6-6M6 5h5v5" /></svg>}</span>
     </a>
@@ -52,13 +52,13 @@ export default function Footer() {
   return (
     <footer className="overflow-hidden bg-deep text-cream">
       <div className="container-x">
-        <div className="grid gap-12 py-16 md:grid-cols-[1.2fr_2fr] md:py-20">
-          <p className="display-md max-w-[20ch] text-[1.7rem] md:text-[2rem]">Project management software designed for agencies. Built by Blinto.</p>
+        <div className="grid gap-12 py-16 md:py-20 lg:grid-cols-[1.2fr_2fr]">
+          <p className="display-md max-w-[20ch] text-[1.7rem] md:max-w-[34ch] md:text-[2rem] lg:max-w-[20ch]">Project management software designed for agencies. Built by Blinto.</p>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {columns.map(([title, links]) => (
               <div key={title}>
                 <div className="text-[14px] text-cream/80">{title}</div>
-                <ul className="mt-2.5 md:mt-3.5">
+                <ul className="mt-2.5 lg:mt-3.5">
                   {links.map(([href, label, ext]) => <li key={label}><FootLink href={href} external={ext}>{label}</FootLink></li>)}
                 </ul>
               </div>
