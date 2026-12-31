@@ -15,27 +15,15 @@ function Line({ children, i }) {
 }
 
 /* Task chips, checkmarks and tags drop in one by one and stack along the bottom edge. */
+// A few pieces of work, one of each kind, that settle below the app frame as the hero comes together.
 const ITEMS = [
   { k: 'task', t: 'Plan the website launch', p: '#ef4444', who: 0, w: 236 },
   { k: 'check', w: 40 },
   { k: 'done', t: 'Send monthly invoices', w: 206 },
   { k: 'tag', t: 'High', p: '#f59e0b', w: 84 },
-  { k: 'task', t: 'Set up product collections', p: '#168bff', who: 2, w: 248 },
   { k: 'avatar', who: 1, w: 150 },
-  { k: 'check', w: 40 },
   { k: 'sprint', t: 'Sprint 2', w: 96 },
   { k: 'task', t: 'Draft the launch newsletter', p: '#168bff', who: 1, w: 250 },
-  { k: 'done', t: 'Fix checkout bug', w: 176 },
-  { k: 'check', w: 40 },
-  { k: 'avatar', who: 3, w: 140 },
-  { k: 'task', t: 'Check accessibility', p: '#9ca3af', who: 3, w: 206 },
-  { k: 'tag', t: 'Normal', p: '#168bff', w: 98 },
-  { k: 'done', t: 'Prepare the environment', w: 222 },
-  { k: 'check', w: 40 },
-  { k: 'avatar', who: 0, w: 148 },
-  { k: 'task', t: 'Write launch email', p: '#f59e0b', who: 2, w: 200 },
-  { k: 'sprint', t: 'Sprint 3', w: 96 },
-  { k: 'check', w: 40 },
 ]
 function Chip({ it, H }) {
   const base = 'flex h-full items-center gap-2 overflow-hidden rounded-full px-3 text-[12.5px] leading-none whitespace-nowrap'
@@ -67,7 +55,7 @@ function Chip({ it, H }) {
 
 /* Physics pile: once the video has arrived, chips drop in one by one and tumble into a heap along the bottom edge (Matter.js). */
 const STEP = 1000 / 60
-const Pile = memo(function Pile({ progress }) {
+const Pile = memo(function Pile({ progress, fade }) {
   const wrap = useRef(null)
   const refs = useRef([])
   const engine = useRef(null)
@@ -88,7 +76,7 @@ const Pile = memo(function Pile({ progress }) {
   const small = size.W < 640
   const scale = small ? 0.82 : 1
   const H = small ? 34 : 40
-  const items = small ? ITEMS.slice(0, 12) : ITEMS
+  const items = small ? ITEMS.slice(0, 5) : ITEMS
 
   const clear = () => {
     timers.current.forEach(clearTimeout); timers.current = []
@@ -114,13 +102,15 @@ const Pile = memo(function Pile({ progress }) {
         const el = refs.current[i]
         if (!el || !engine.current) return
         const w = el.offsetWidth
-        const x = w / 2 + 16 + Math.random() * (W - w - 32)
+        // One slot per chip across the width, with a little play inside it: a single row, nothing stacked.
+        const slot = (W - 32) / items.length
+        const x = Math.min(W - w / 2 - 16, Math.max(w / 2 + 16, 16 + slot * (i + 0.5) + (Math.random() - 0.5) * (slot - w) * 0.6))
         const body = Matter.Bodies.rectangle(x, -H - Math.random() * 80, w, H, {
-          chamfer: { radius: H / 2 - 1 }, restitution: 0.18, friction: 0.7, frictionAir: 0.02, density: 0.002, slop: 0.02,
-          angle: it.k === 'check' ? Math.random() * Math.PI : (Math.random() - 0.5) * 0.5,
+          chamfer: { radius: H / 2 - 1 }, restitution: 0.1, friction: 0.8, frictionAir: 0.03, density: 0.002, slop: 0.02,
+          angle: (Math.random() - 0.5) * (it.k === 'check' ? 0.4 : 0.12),
         })
         if (it.k !== 'check') Matter.Body.setInertia(body, Infinity)
-        else Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.2)
+        else Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.06)
         bodies.current[i] = body
         widths.current[i] = w
         Matter.Composite.add(world, body)
@@ -150,13 +140,13 @@ const Pile = memo(function Pile({ progress }) {
   })
 
   return (
-    <div ref={wrap} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
+    <motion.div ref={wrap} style={{ opacity: fade }} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
       {items.map((it, n) => (
         <span key={n} ref={(el) => { refs.current[n] = el }} className="absolute left-0 top-0 opacity-0 shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)] transition-opacity duration-200 will-change-transform [backface-visibility:hidden]" style={{ height: H, width: it.k === 'check' ? H : it.w * scale }}>
           <Chip it={it} H={H} />
         </span>
       ))}
-    </div>
+    </motion.div>
   )
 })
 
@@ -182,6 +172,7 @@ export default function Hero() {
   const shellRadius = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 40))
   const shellY = useTransform(p, (v) => lerp(v, 0.8, 1, 0, -56))
   const shellDim = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 0.55))
+  const pileFade = useTransform(p, (v) => lerp(v, 0.68, 0.82, 1, 0))
   const video = <Tour reduce={reduce} />
 
   const head = (
@@ -221,7 +212,7 @@ export default function Hero() {
     <section id="top" ref={ref} className="relative h-[340vh]">
       <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream will-change-transform">
         {head}
-        <Pile progress={scrollYProgress} />
+        <Pile progress={scrollYProgress} fade={pileFade} />
 
         <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-4 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8">
           <div className="relative w-full" style={{ maxWidth: 'min(1120px, calc((100vh - 230px) * 16 / 10))' }}>
