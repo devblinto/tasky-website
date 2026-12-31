@@ -52,10 +52,10 @@ export default function Nav() {
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease }}
-        className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+        className="fixed inset-x-0 top-0 z-50 flex justify-center px-5 pt-4 sm:px-8"
       >
         <nav
-          className={`flex h-14 w-full max-w-[900px] items-center justify-between rounded-full py-2 pl-5 pr-2 transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ${
+          className={`flex h-14 w-full max-w-[1280px] items-center justify-between rounded-full py-2 pl-5 pr-2 transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ${
             onDark
               ? 'bg-transparent text-cream ring-1 ring-cream/10'
               : 'bg-cream/85 text-ink shadow-[0_1px_0_rgba(16,32,57,.04),0_12px_32px_-18px_rgba(16,32,57,.3)] ring-1 ring-ink/10 backdrop-blur-md'
