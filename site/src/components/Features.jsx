@@ -61,7 +61,7 @@ export default function Features() {
                   >
                     <span className="flex items-center gap-3 whitespace-nowrap text-[14px] lg:w-full lg:gap-5 lg:py-4 lg:text-[16px] lg:whitespace-normal">
                       <span className={`display w-[1.4em] text-[18px] leading-none lg:w-[1.5em] lg:text-[1.9rem] ${on ? 'text-blue' : 'lg:text-ink/25 lg:group-hover:text-blue'} transition-colors duration-300`}>0{i + 1}</span>
-                      <span className={`lg:transition-colors ${on ? '' : 'lg:text-ink/70'}`}>{it.title}</span>
+                      <span className={`font-semibold lg:transition-colors ${on ? '' : 'lg:text-ink/70'}`}>{it.title}</span>
                     </span>
                     {on && !reduce && (
                       <motion.span key={`bar-${i}`} className="absolute bottom-0 left-0 hidden h-px bg-blue lg:block" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: EVERY / 1000, ease: 'linear' }} aria-hidden />
