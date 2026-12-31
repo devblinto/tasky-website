@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'motion/react'
 
-/* The Tasky workspace in the hero. Underneath: eight screens captured from the
-   live prototype at 1440x900, with the captured sidebar live (hover or click a
-   row to open that screen). On wide screens the real app is loaded on top of
-   them in a frame; it takes over as soon as it reports that the sample
-   workspace is on screen, and a click inside hands the visitor the controls. */
+/* The Tasky workspace in the hero. On wide screens this is the real app: a built
+   copy lives in public/app (see app-embed/README.md) and runs in a frame, drawn
+   at 1440x900 and scaled to fit. Until it is up, and on phones, eight captured
+   screens stand in, with their sidebar live. */
 const W = 1440
 const H = 900
-const APP = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('app')) || 'https://tasky-app.teamblinto.workers.dev'
+const APP = '/app/index.html'
 const SCREENS = [
   { id: 'dashboard', name: 'Dashboard' },
   { id: 'inbox', name: 'Inbox' },
@@ -35,10 +34,11 @@ export default function Tour({ reduce = false }) {
   const [active, setActiveRaw] = useState(0)
   const [cursor, setCursor] = useState(null) // { x, y } in capture pixels, or null when hidden
   const [time, setTime] = useState(clock)
-  const [mount, setMount] = useState(false) // load the live app (wide screens, once seen)
+  const [mount, setMount] = useState(false) // load the live app (wide screens only)
   const [live, setLive] = useState(false) // the app reported its workspace is on screen
-  const [armed, setArmed] = useState(false) // the visitor clicked in: the app has the controls
   const [scale, setScale] = useState(0.5)
+  const app = useRef(null)
+  const armed = useRef(false) // the visitor clicked into the app, so the wheel is the app's
   const pausedUntil = useRef(0)
   const walkIdx = useRef(0)
 
@@ -47,21 +47,42 @@ export default function Tour({ reduce = false }) {
 
   useEffect(() => { const id = setInterval(() => setTime(clock()), 1000); return () => clearInterval(id) }, [])
 
-  // The live app is loaded once the frame has been seen on a wide screen.
+  // The live app loads on wide screens once the page itself has.
   useEffect(() => {
-    if (inView && !mount && window.matchMedia('(min-width: 1024px)').matches) setMount(true)
+    if (!inView || mount || !window.matchMedia('(min-width: 1024px)').matches) return
+    const go = () => setMount(true)
+    if (document.readyState === 'complete') { go(); return }
+    window.addEventListener('load', go, { once: true })
+    return () => window.removeEventListener('load', go)
   }, [inView, mount])
 
-  // The app says when the sample workspace is on screen; until then the captures stay.
+  // The app says when the workspace is on screen; until then the captures stay.
   useEffect(() => {
     if (!mount) return
-    const origin = new URL(APP).origin
     const onMsg = (e) => {
-      if (e.origin === origin && e.data?.source === 'tasky' && e.data.event === 'workspace-ready') setLive(true)
+      if (e.source !== app.current?.contentWindow || e.origin !== window.location.origin) return
+      if (e.data?.source === 'tasky' && e.data.event === 'workspace-ready') setLive(true)
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
   }, [mount])
+
+  // Hover and clicks reach the app straight away. The wheel keeps scrolling this page
+  // until the visitor clicks into the app, and again once they click back out.
+  const onAppLoad = () => {
+    const win = app.current?.contentWindow
+    if (!win) return
+    armed.current = false
+    win.addEventListener('pointerdown', () => { armed.current = true }, true)
+    win.addEventListener('blur', () => { armed.current = false })
+    win.addEventListener('wheel', (e) => {
+      if (armed.current || e.ctrlKey) return
+      e.preventDefault()
+      e.stopPropagation()
+      const pass = new WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true })
+      if (app.current.dispatchEvent(pass)) window.scrollBy(0, e.deltaY) // nobody took it: no smooth scrolling here
+    }, { capture: true, passive: false })
+  }
 
   // The app is drawn at 1440x900 and scaled to the frame, like a window seen from further away.
   useEffect(() => {
@@ -92,7 +113,7 @@ export default function Tour({ reduce = false }) {
 
   return (
     <div ref={ref} className="overflow-hidden rounded-[20px] bg-deep-2 ring-1 ring-cream/10 md:rounded-[28px]">
-      <div ref={frame} className="group relative aspect-[16/10] bg-white" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
+      <div ref={frame} className="relative aspect-[16/10] bg-white" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
         {SCREENS.map((s, i) => (
           <img
             key={s.id}
@@ -136,28 +157,16 @@ export default function Tour({ reduce = false }) {
 
         {mount && (
           <iframe
-            src={`${APP}/demo`}
-            title="Try the Tasky workspace"
+            ref={app}
+            src={APP}
+            onLoad={onAppLoad}
+            title="The Tasky workspace, running live"
             width={W} height={H}
-            tabIndex={armed ? 0 : -1}
+            tabIndex={live ? 0 : -1}
             aria-hidden={!live}
             style={{ transform: `scale(${scale})` }}
-            className={`absolute left-0 top-0 z-30 origin-top-left border-0 bg-white transition-opacity duration-500 ${live ? 'opacity-100' : 'opacity-0'} ${armed ? '' : 'pointer-events-none'}`}
+            className={`absolute left-0 top-0 z-30 max-w-none origin-top-left border-0 bg-white transition-opacity duration-500 ${live ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           />
-        )}
-
-        {live && !armed && (
-          <button
-            type="button"
-            onClick={() => setArmed(true)}
-            className="absolute inset-0 z-40 flex cursor-pointer items-end justify-center pb-[6%] focus:outline-none"
-            aria-label="Click to use the live Tasky demo"
-          >
-            <span className="pill h-10 gap-2 bg-ink px-4 text-[13px] text-cream shadow-[0_12px_32px_-8px_rgba(16,32,57,.55)] ring-1 ring-cream/15 transition-all duration-300 group-hover:-translate-y-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue" />
-              Live demo. Click to try it
-            </span>
-          </button>
         )}
       </div>
 
@@ -165,7 +174,7 @@ export default function Tour({ reduce = false }) {
         {live ? (
           <span className="flex items-center gap-2 text-cream/80">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-blue" /></span>
-            {armed ? 'You are in the live workspace' : 'Live workspace'}
+            Live workspace
           </span>
         ) : (
           <>

@@ -1,0 +1,1 @@
+import{r,j as a,x as o}from"./index-DnmakhjB.js";const i=r.memo(function({value:t,className:s="",...e}){return a.jsx("div",{...e,className:`zt-rich ${s}`,dangerouslySetInnerHTML:{__html:o(t)}})});export{i as R};
