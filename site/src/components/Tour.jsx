@@ -127,7 +127,7 @@ export default function Tour({ reduce = false }) {
   const pct = (v, of) => `${(v / of) * 100}%`
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-[20px] bg-deep-2 ring-1 ring-cream/10 md:rounded-[28px]">
+    <div ref={ref} className="overflow-hidden rounded-[20px] bg-white ring-1 ring-cream/10 md:rounded-[28px]">
       <div ref={frame} className="relative aspect-[390/600] max-h-[var(--screen-max,none)] w-full overflow-hidden bg-white sm:aspect-[16/10] upright:aspect-[820/1040]" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
         {/* The captures keep their own shape, so their sidebar lines up; a shorter frame crops the bottom. */}
         <div className="absolute inset-x-0 top-0 aspect-[390/600] sm:aspect-[16/10] upright:aspect-[820/1040]" onClick={() => { if (shape !== 'wide') pick(after(ALL, active, shape)) }}>
@@ -192,9 +192,9 @@ export default function Tour({ reduce = false }) {
         )}
       </div>
 
-      <div className="flex items-center gap-4 bg-[#17284a] px-4 py-3 text-[12.5px] text-cream/55 sm:px-5">
+      <div className="flex items-center gap-4 border-t border-line bg-surface px-4 py-3 text-[12.5px] text-ink-2 sm:px-5">
         {live ? (
-          <span className="flex items-center gap-2 text-cream/80">
+          <span className="flex items-center gap-2 font-medium text-ink">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-blue" /></span>
             Live workspace
           </span>
@@ -202,12 +202,12 @@ export default function Tour({ reduce = false }) {
           <>
             <div className="flex items-center gap-1.5">
               {SCREENS.map((s, i) => shown(i, shape) && (
-                <button key={s.id} type="button" onClick={() => pick(i)} aria-label={s.name} className={`relative h-1 rounded-full transition-all before:absolute before:-inset-x-[3px] before:-inset-y-4 duration-500 ${i === active ? 'w-6 bg-blue' : 'w-2.5 bg-cream/20 hover:bg-cream/40'}`} />
+                <button key={s.id} type="button" onClick={() => pick(i)} aria-label={s.name} className={`relative h-1 rounded-full transition-all before:absolute before:-inset-x-[3px] before:-inset-y-4 duration-500 ${i === active ? 'w-6 bg-blue' : 'w-2.5 bg-ink/20 hover:bg-ink/40'}`} />
               ))}
             </div>
             <span className="hidden sm:inline">The Tasky workspace</span>
-            <span className="hidden text-cream/30 sm:inline">·</span>
-            <span className="text-cream/80">{SCREENS[active].name}</span>
+            <span className="hidden text-ink/40 sm:inline">·</span>
+            <span className="font-medium text-ink">{SCREENS[active].name}</span>
           </>
         )}
         <div className="ml-auto flex items-center gap-3 font-mono tabular-nums whitespace-nowrap">
