@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useInView } from 'motion/react'
+import { useRef, useState } from 'react'
+import { motion, AnimatePresence, useScroll, useMotionValueEvent, useReducedMotion } from 'motion/react'
 import { Avatar, Reveal, Pill, ease, PEOPLE } from './ui'
 
 const team = [
@@ -16,124 +16,165 @@ const presets = [
 ]
 const DOTS = 100
 
-export default function Capacity() {
-  const [hours, setHoursRaw] = useState(12)
-  const [name, setNameRaw] = useState('Landing page')
-  const demoRef = useRef(null)
-  const inView = useInView(demoRef, { amount: 0.5 })
-  const pausedUntil = useRef(0)
-  const setHours = (h) => { pausedUntil.current = Date.now() + 12000; setHoursRaw(h) }
-  const setName = (n) => { pausedUntil.current = Date.now() + 12000; setNameRaw(n) }
-  useEffect(() => {
-    if (!inView) return
-    const id = setInterval(() => {
-      if (Date.now() < pausedUntil.current) return
-      setNameRaw((cur) => {
-        const i = presets.findIndex((p) => p.name === cur)
-        const next = presets[(i + 1) % presets.length]
-        setHoursRaw(next.h)
-        return next.name
-      })
-    }, 3200)
-    return () => clearInterval(id)
-  }, [inView])
+const usable = team.map((t) => Math.round(t.avail * 0.9))
+const total = usable.reduce((a, b) => a + b, 0)
+const planned = team.reduce((a, t) => a + t.planned, 0)
+const free = total - planned
+const perDot = total / DOTS
+const nPlanned = Math.round(planned / perDot)
 
-  const usable = team.map((t) => Math.round(t.avail * 0.9))
-  const total = usable.reduce((a, b) => a + b, 0)
-  const planned = team.reduce((a, t) => a + t.planned, 0)
-  const free = total - planned
+/* Scroll script: the planned work fills in first, then each project is tried in turn. */
+const FILL = [0.02, 0.2]
+const TRY = [0.26, 0.94]
+const SLICE = (TRY[1] - TRY[0]) / presets.length
+const HOLD = 0.7 // part of each slice spent growing the project; the rest holds the verdict
+
+const clamp = (v) => Math.min(1, Math.max(0, v))
+const smooth = (k) => k * k * (3 - 2 * k)
+
+function readScroll(v) {
+  const fill = smooth(clamp((v - FILL[0]) / (FILL[1] - FILL[0])))
+  if (v < TRY[0]) return { fill, k: -1, hours: 0 }
+  const k = Math.min(presets.length - 1, Math.floor((v - TRY[0]) / SLICE))
+  const local = clamp(((v - TRY[0]) - k * SLICE) / (SLICE * HOLD))
+  const hours = Math.round((presets[k].h * smooth(local)) / 2) * 2
+  return { fill: 1, k, hours }
+}
+
+export default function Capacity() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const [s, setS] = useState({ fill: 0, k: -1, hours: 0 })
+  const [pick, setPick] = useState(0)
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next = readScroll(v)
+    setS((cur) => (cur.fill === next.fill && cur.k === next.k && cur.hours === next.hours ? cur : next))
+  })
+
+  const { fill, k, hours } = reduce ? { fill: 1, k: pick, hours: presets[pick].h } : s
+  const name = k >= 0 ? presets[k].name : null
   const fits = Math.min(hours, free)
   const overflow = Math.max(0, hours - free)
   const state = overflow > 0 ? 'red' : hours > free * 0.8 ? 'amber' : 'green'
   const verdict = state === 'red' ? 'Not this sprint.' : state === 'amber' ? "Yes, but it's tight." : "Yes, there's room."
   const detail = state === 'red'
     ? `${overflow}h won't fit. Move work, extend the dates or say not yet.`
-    : `${free - hours}h still free across the team after this project.`
+    : name ? `${free - hours}h still free across the team after this project.` : `${free}h still free across the team this sprint.`
   const big = state === 'red' ? `-${overflow}h` : `${free - hours}h`
-  const caption = state === 'red' ? `short for ${name.toLowerCase()} in Sprint 3.` : `still free across the team after ${name.toLowerCase()}.`
+  const caption = state === 'red' ? `short for ${name.toLowerCase()} in Sprint 3.` : name ? `still free across the team after ${name.toLowerCase()}.` : 'still free across the team in Sprint 3.'
 
-  const perDot = total / DOTS
-  const nPlanned = Math.round(planned / perDot)
+  const shownPlanned = Math.round(fill * nPlanned)
   const nProject = Math.round(fits / perDot)
-  const dots = Array.from({ length: DOTS }, (_, i) => (i < nPlanned ? 'planned' : i < nPlanned + nProject ? 'project' : 'free'))
+  const dots = Array.from({ length: DOTS }, (_, i) => (i < shownPlanned ? 'planned' : i >= nPlanned && i < nPlanned + nProject ? 'project' : 'free'))
 
-  return (
-    <section id="capacity" className="rule py-24 md:py-32">
-      <div className="container-x">
-        <div className="flex flex-col items-center text-center">
-          <Reveal><h2 className="display max-w-[18ch] text-[2.3rem] sm:text-[3rem] md:text-[3.5rem]">Before You Say Yes to Another Project</h2></Reveal>
-          <Reveal delay={0.08}><p className="mt-5 max-w-[48ch] text-[17px] leading-[1.45] text-ink/75 md:text-[20px]">A new project comes in. Does your team have the time?</p></Reveal>
+  const jumpTo = (i) => {
+    if (reduce) { setPick(i); return }
+    const el = ref.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY
+    const track = el.offsetHeight - window.innerHeight
+    const target = TRY[0] + (i + HOLD + 0.08) * SLICE
+    const y = top + target * track
+    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1 })
+    else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+
+  const stage = (
+    <div className="container-x">
+      <div className="flex flex-col items-center text-center">
+        <h2 className="display max-w-[18ch] text-[1.9rem] sm:text-[2.6rem] md:text-[3.2rem] lg:text-[3.5rem]">Before You Say Yes to Another Project</h2>
+        <p className="mt-3 hidden max-w-[48ch] text-[17px] leading-[1.45] text-ink/75 sm:block md:mt-5 md:text-[20px]">A new project comes in. Does your team have the time?</p>
+      </div>
+
+      <div className="mt-8 grid gap-6 md:mt-12 md:grid-cols-[1fr_1.1fr] md:gap-10 lg:mt-16 lg:grid-cols-[1fr_1fr_1.1fr] lg:gap-12">
+        <div className="order-2 flex items-end justify-between gap-4 md:order-none md:flex-col md:items-stretch md:justify-start">
+          <div className="hidden flex-wrap gap-2 md:flex">
+            <Pill tone="ghost">Sprint 3</Pill>
+            <Pill tone="ghost">Capacity</Pill>
+          </div>
+          <div className="md:mt-auto md:pt-10">
+            <div className={`display text-[4.2rem] leading-none tracking-[-0.05em] tabular-nums transition-colors duration-300 sm:text-[6rem] lg:text-[9.5rem] ${state === 'red' ? 'text-red' : 'text-deep'}`}>{big}</div>
+            <p className="mt-2 max-w-[22ch] text-[13.5px] text-ink/70 sm:text-[15.5px] md:max-w-[26ch]">{caption}</p>
+          </div>
+          <div className="flex flex-col gap-1.5 md:hidden">
+            {presets.map((p, i) => (
+              <span key={p.name} className={`text-[12.5px] transition-colors ${i === k ? 'text-ink' : 'text-ink/35'}`}>{p.name} <span className="font-mono text-[10.5px] opacity-60">{p.h}h</span></span>
+            ))}
+          </div>
         </div>
 
-        <Reveal delay={0.12} y={36} className="mt-14 md:mt-20">
-          <div ref={demoRef} className="grid gap-10 md:grid-cols-[1fr_1.1fr] lg:grid-cols-[1fr_1fr_1.1fr] lg:gap-12">
-            <div className="flex flex-col">
-              <div className="flex flex-wrap gap-2">
-                <Pill tone="ghost">Sprint 3</Pill>
-                <Pill tone="ghost">Capacity</Pill>
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.div key={big} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.4, ease }} className="mt-auto pt-10">
-                  <div className={`display text-[6rem] tracking-[-0.05em] sm:text-[8rem] lg:text-[9.5rem] ${state === 'red' ? 'text-red' : 'text-deep'}`}>{big}</div>
-                  <p className="mt-2 max-w-[26ch] text-[15.5px] text-ink/70">{caption}</p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+        <div className="order-1 flex items-center justify-center md:order-last lg:order-none">
+          <div className="grid w-full max-w-[250px] grid-cols-10 gap-[5px] sm:max-w-[320px] sm:gap-2 lg:max-w-[380px]" aria-label="Team capacity this sprint, each dot is about one and a quarter hours">
+            {dots.map((d, i) => (
+              <motion.span
+                key={i}
+                animate={{ backgroundColor: d === 'planned' ? '#1f4e7f' : d === 'project' ? (state === 'red' ? '#ef4444' : '#168bff') : '#d7dde6' }}
+                transition={{ duration: 0.25 }}
+                className="aspect-square w-full rounded-full"
+              />
+            ))}
+          </div>
+        </div>
 
-            <div className="flex items-center justify-center md:order-last lg:order-none">
-              <div className="grid w-full max-w-[380px] grid-cols-10 gap-[6px] sm:gap-2" aria-label="Team capacity this sprint, each dot is about one and a quarter hours">
-                {dots.map((d, i) => (
-                  <motion.span
-                    key={i}
-                    animate={{ backgroundColor: d === 'planned' ? '#1f4e7f' : d === 'project' ? (state === 'red' ? '#ef4444' : '#168bff') : '#d7dde6' }}
-                    transition={{ duration: 0.35, delay: d === 'project' ? ((i - nPlanned) % 10) * 0.02 : 0 }}
-                    className="aspect-square w-full rounded-full"
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col md:col-span-2 lg:col-span-1">
-              <div className="text-[13px] text-ink-3">Try a project</div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {presets.map((p) => (
-                  <button key={p.name} onClick={() => { setHours(p.h); setName(p.name) }} className={`h-10 rounded-full px-4 text-[14px] transition-colors ${name === p.name ? 'bg-ink text-cream' : 'bg-ink/5 text-ink hover:bg-ink/10'}`}>
-                    {p.name} <span className="font-mono text-[11px] opacity-60">{p.h}h</span>
-                  </button>
-                ))}
-              </div>
-              <label className="mt-6 block">
-                <div className="flex items-baseline justify-between"><span className="text-[13px] text-ink-3">Or size it yourself</span><span className="font-mono text-[13px]">{hours}h</span></div>
-                <input type="range" min="0" max="80" step="2" value={hours} onChange={(e) => { setHours(+e.target.value); setName('Custom') }} className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink" style={{ background: `linear-gradient(to right, #168bff ${(hours / 80) * 100}%, rgba(16,32,57,0.12) ${(hours / 80) * 100}%)` }} />
-              </label>
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-ink-3">
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-deep" />Planned</span>
-                <span className="flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-full ${state === 'red' ? 'bg-red' : 'bg-blue'}`} />{name}</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-mist" />Free</span>
-              </div>
-              <div className="mt-6 border-t border-ink/10 pt-5">
-                <AnimatePresence mode="wait">
-                  <motion.div key={verdict} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }}>
-                    <div className="display-md text-[1.7rem] sm:text-[2rem]">{verdict}</div>
-                    <p className="mt-1.5 text-[14.5px] text-ink/65">{detail}</p>
-                  </motion.div>
-                </AnimatePresence>
-                <div className="mt-4 flex items-center gap-2">
-                  {team.map((t, i) => {
-                    const pct = (t.planned / t.avail) * 100
-                    return <span key={t.p.name} className="flex items-center gap-1.5 rounded-full bg-ink/5 py-1 pl-1 pr-2.5 text-[11.5px] text-ink/70"><Avatar name={t.p.name} color={t.p.color} size={18} />{Math.round(pct)}%</span>
-                  })}
-                </div>
-              </div>
+        <div className="order-3 flex flex-col md:col-span-2 lg:order-none lg:col-span-1">
+          <div className="hidden text-[13px] text-ink-3 md:block">Try a project</div>
+          <div className="mt-3 hidden flex-wrap gap-2 md:flex">
+            {presets.map((p, i) => (
+              <button key={p.name} onClick={() => jumpTo(i)} className={`h-10 rounded-full px-4 text-[14px] transition-colors ${i === k ? 'bg-ink text-cream' : 'bg-ink/5 text-ink hover:bg-ink/10'}`}>
+                {p.name} <span className="font-mono text-[11px] opacity-60">{p.h}h</span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-6 hidden flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-ink-3 md:flex">
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-deep" />Planned</span>
+            <span className="flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-full ${state === 'red' ? 'bg-red' : 'bg-blue'}`} />{name ?? 'New project'}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-mist" />Free</span>
+          </div>
+          <div className="border-t border-ink/10 pt-4 md:mt-6 md:pt-5">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={verdict} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }}>
+                <div className="display-md text-[1.4rem] sm:text-[1.7rem] md:text-[2rem]">{verdict}</div>
+                <p className="mt-1.5 text-[13.5px] text-ink/65 sm:text-[14.5px]">{detail}</p>
+              </motion.div>
+            </AnimatePresence>
+            <div className="mt-4 flex items-center gap-2">
+              {team.map((t) => {
+                const pct = (t.planned / t.avail) * 100
+                return <span key={t.p.name} className="flex items-center gap-1.5 rounded-full bg-ink/5 py-1 pl-1 pr-2.5 text-[11.5px] text-ink/70"><Avatar name={t.p.name} color={t.p.color} size={18} />{Math.round(pct)}%</span>
+              })}
             </div>
           </div>
-        </Reveal>
-
-        <div className="mt-14 grid gap-4 border-t border-ink/10 pt-8 md:mt-20 md:grid-cols-2 md:gap-10 md:pt-10">
-          <Reveal><p className="text-[17px] leading-[1.45] text-ink/75 md:text-[19px]">Tasky helps you see what's planned, who's available and how much more your team can take on.</p></Reveal>
-          <Reveal delay={0.08}><p className="text-[17px] leading-[1.45] text-ink/75 md:text-[19px]">A better plan begins with knowing what your team can realistically take on.</p></Reveal>
         </div>
       </div>
+    </div>
+  )
+
+  const closing = (
+    <div className="container-x">
+      <div className="grid gap-4 border-t border-ink/10 pt-8 md:grid-cols-2 md:gap-10 md:pt-10">
+        <Reveal><p className="text-[17px] leading-[1.45] text-ink/75 md:text-[19px]">Tasky helps you see what's planned, who's available and how much more your team can take on.</p></Reveal>
+        <Reveal delay={0.08}><p className="text-[17px] leading-[1.45] text-ink/75 md:text-[19px]">A better plan begins with knowing what your team can realistically take on.</p></Reveal>
+      </div>
+    </div>
+  )
+
+  if (reduce) {
+    return (
+      <section id="capacity" className="rule py-24 md:py-32">
+        {stage}
+        <div className="mt-14 md:mt-20">{closing}</div>
+      </section>
+    )
+  }
+
+  return (
+    <section id="capacity" className="rule">
+      <div ref={ref} className="relative h-[420vh]">
+        <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden py-16 md:py-20">{stage}</div>
+      </div>
+      <div className="pb-24 md:pb-32">{closing}</div>
     </section>
   )
 }
