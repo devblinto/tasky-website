@@ -32,8 +32,12 @@ export default function Features() {
   // On small screens the index is a strip: keep the active chip in view as the stage walks on.
   const strip = useRef(null)
   useEffect(() => {
-    const el = strip.current?.children[active]
-    if (el && window.innerWidth < 1024) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'center' })
+    const box = strip.current
+    const el = box?.children[active]
+    if (!el || window.innerWidth >= 1024) return
+    // Move the strip only: scrollIntoView would drag the whole page here too.
+    const by = el.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - el.offsetWidth) / 2
+    box.scrollTo({ left: box.scrollLeft + by, behavior: reduce ? 'auto' : 'smooth' })
   }, [active, reduce])
 
   const f = features[active]

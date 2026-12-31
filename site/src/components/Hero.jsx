@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'motion/react'
+import { useLayoutEffect, useRef } from 'react'
+import { motion, useMotionValue, useScroll, useSpring, useTransform, useReducedMotion } from 'motion/react'
 import { ArrowDown, CtaPair, ease } from './ui'
 import Tour from './Tour'
 
@@ -28,7 +28,25 @@ export default function Hero() {
   }
   const headOpacity = useTransform(p, (v) => lerp(v, 0.04, 0.23, 1, 0))
   const headY = useTransform(p, (v) => lerp(v, 0.04, 0.23, 0, -80))
-  const videoY = useTransform(p, (v) => `${lerp(v, 0, 0.48, 52, 0)}vh`)
+  // The card starts just over half a screen down, or lower where that would cover the buttons (short screens).
+  const headRef = useRef(null)
+  const cardRef = useRef(null)
+  const start = useMotionValue(typeof window === 'undefined' ? 0 : window.innerHeight * 0.52)
+  useLayoutEffect(() => {
+    if (reduce) return
+    const measure = () => {
+      const head = headRef.current, card = cardRef.current
+      if (!head || !card) return
+      const shrink = 0.06 * (card.offsetParent.offsetHeight / 2 - card.offsetTop) // it starts at 94% size
+      start.set(Math.max(window.innerHeight * 0.52, head.offsetTop + head.offsetHeight + 32 - card.offsetTop - shrink))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(headRef.current)
+    ro.observe(cardRef.current)
+    return () => ro.disconnect()
+  }, [reduce, start])
+  const videoY = useTransform([p, start], ([v, from]) => lerp(v, 0, 0.48, from, 0))
   const videoScale = useTransform(p, (v) => lerp(v, 0, 0.48, 0.94, 1))
   // Hand-off: the next section rises over the hero as a sheet while the shell recedes, dims and drifts up behind it.
   const shellScale = useTransform(p, (v) => lerp(v, 0.73, 1, 1, 0.9))
@@ -38,7 +56,7 @@ export default function Hero() {
   const video = <Tour reduce={reduce} />
 
   const head = (
-    <motion.div style={reduce ? undefined : { opacity: headOpacity, y: headY }} className="container-x relative z-10 flex flex-col items-center pt-28 text-center will-change-transform sm:pt-32 md:pt-36">
+    <motion.div ref={headRef} style={reduce ? undefined : { opacity: headOpacity, y: headY }} className="container-x relative z-10 flex flex-col items-center pt-28 text-center will-change-transform sm:pt-32 md:pt-36">
       <h1 className="display max-w-[14ch] text-[2.75rem] text-cream sm:text-[3.6rem] md:text-[4.5rem] lg:text-[5.25rem]">
         <Line i={0}>Manage All Your</Line>
         <Line i={1}>Tasks with <span className="text-blue">Tasky.</span></Line>
@@ -64,7 +82,7 @@ export default function Hero() {
       <section id="top" ref={ref} className="relative overflow-hidden bg-ink pb-16">
         {head}
         <div className="container-x relative z-10 mt-12">
-          <div className="mx-auto w-full max-w-[1120px]">{video}</div>
+          {video}
         </div>
       </section>
     )
@@ -75,8 +93,9 @@ export default function Hero() {
       <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream will-change-transform">
         {head}
 
-        <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-4 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8">
-          <div className="relative w-full" style={{ maxWidth: 'min(1120px, calc((100vh - 230px) * 16 / 10))' }}>
+        <motion.div style={{ y: videoY, scale: videoScale }} className="absolute inset-x-5 top-0 z-20 flex h-full items-center justify-center will-change-transform sm:inset-x-8 md:pt-[88px] md:pb-6">
+          {/* As wide as the header. The screen's height is what is left under the header, minus the card's footer bar. */}
+          <div ref={cardRef} className="relative w-full max-w-[1280px] md:[--screen-max:calc(100vh-158px)]">
             {video}
           </div>
         </motion.div>

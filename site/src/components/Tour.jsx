@@ -3,7 +3,7 @@ import { motion, useInView } from 'motion/react'
 
 /* The Tasky workspace in the hero. On wide screens this is the real app: a built
    copy lives in public/app (see app-embed/README.md) and runs in a frame, drawn
-   at 1440x900 and scaled to fit. Until it is up, and on phones, eight captured
+   1440 wide and scaled to fit. Until it is up, and on phones, eight captured
    screens stand in, with their sidebar live. */
 const W = 1440
 const H = 900
@@ -36,7 +36,7 @@ export default function Tour({ reduce = false }) {
   const [time, setTime] = useState(clock)
   const [mount, setMount] = useState(false) // load the live app (wide screens only)
   const [live, setLive] = useState(false) // the app reported its workspace is on screen
-  const [scale, setScale] = useState(0.5)
+  const [view, setView] = useState({ scale: 0.5, h: H })
   const app = useRef(null)
   const armed = useRef(false) // the visitor clicked into the app, so the wheel is the app's
   const pausedUntil = useRef(0)
@@ -84,10 +84,13 @@ export default function Tour({ reduce = false }) {
     }, { capture: true, passive: false })
   }
 
-  // The app is drawn at 1440x900 and scaled to the frame, like a window seen from further away.
+  // The app is drawn 1440 wide and scaled to the frame, like a window seen from further away; its height follows the frame.
   useEffect(() => {
     if (!mount || !frame.current) return
-    const ro = new ResizeObserver(([en]) => setScale(en.contentRect.width / W))
+    const ro = new ResizeObserver(([{ contentRect: r }]) => {
+      const scale = r.width / W
+      if (scale) setView({ scale, h: Math.ceil(r.height / scale) })
+    })
     ro.observe(frame.current)
     return () => ro.disconnect()
   }, [mount])
@@ -113,7 +116,9 @@ export default function Tour({ reduce = false }) {
 
   return (
     <div ref={ref} className="overflow-hidden rounded-[20px] bg-deep-2 ring-1 ring-cream/10 md:rounded-[28px]">
-      <div ref={frame} className="relative aspect-[16/10] bg-white" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
+      <div ref={frame} className="relative aspect-[16/10] max-h-[var(--screen-max,none)] w-full overflow-hidden bg-white" role="group" aria-label="The Tasky workspace: pick a screen from the sidebar">
+        {/* The captures keep their own shape, so their sidebar lines up; a shorter frame crops the bottom. */}
+        <div className="absolute inset-x-0 top-0 aspect-[16/10]">
         {SCREENS.map((s, i) => (
           <img
             key={s.id}
@@ -155,16 +160,18 @@ export default function Tour({ reduce = false }) {
           </motion.svg>
         )}
 
+        </div>
+
         {mount && (
           <iframe
             ref={app}
             src={APP}
             onLoad={onAppLoad}
             title="The Tasky workspace, running live"
-            width={W} height={H}
+            width={W} height={view.h}
             tabIndex={live ? 0 : -1}
             aria-hidden={!live}
-            style={{ transform: `scale(${scale})` }}
+            style={{ transform: `scale(${view.scale})` }}
             className={`absolute left-0 top-0 z-30 max-w-none origin-top-left border-0 bg-white transition-opacity duration-500 ${live ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           />
         )}
