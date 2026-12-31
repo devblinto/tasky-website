@@ -26,15 +26,15 @@ export default function Hero() {
     const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
     return from + (to - from) * k * k * (3 - 2 * k)
   }
-  const headOpacity = useTransform(p, (v) => lerp(v, 0.03, 0.17, 1, 0))
-  const headY = useTransform(p, (v) => lerp(v, 0.03, 0.17, 0, -80))
-  const videoY = useTransform(p, (v) => `${lerp(v, 0, 0.36, 52, 0)}vh`)
-  const videoScale = useTransform(p, (v) => lerp(v, 0, 0.36, 0.94, 1))
+  const headOpacity = useTransform(p, (v) => lerp(v, 0.04, 0.23, 1, 0))
+  const headY = useTransform(p, (v) => lerp(v, 0.04, 0.23, 0, -80))
+  const videoY = useTransform(p, (v) => `${lerp(v, 0, 0.48, 52, 0)}vh`)
+  const videoScale = useTransform(p, (v) => lerp(v, 0, 0.48, 0.94, 1))
   // Hand-off: the next section rises over the hero as a sheet while the shell recedes, dims and drifts up behind it.
-  const shellScale = useTransform(p, (v) => lerp(v, 0.8, 1, 1, 0.9))
-  const shellRadius = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 40))
-  const shellY = useTransform(p, (v) => lerp(v, 0.8, 1, 0, -56))
-  const shellDim = useTransform(p, (v) => lerp(v, 0.8, 1, 0, 0.55))
+  const shellScale = useTransform(p, (v) => lerp(v, 0.73, 1, 1, 0.9))
+  const shellRadius = useTransform(p, (v) => lerp(v, 0.73, 1, 0, 40))
+  const shellY = useTransform(p, (v) => lerp(v, 0.73, 1, 0, -56))
+  const shellDim = useTransform(p, (v) => lerp(v, 0.73, 1, 0, 0.55))
   const video = <Tour reduce={reduce} />
 
   const head = (
@@ -71,7 +71,7 @@ export default function Hero() {
   }
 
   return (
-    <section id="top" ref={ref} className="relative h-[340vh]">
+    <section id="top" ref={ref} className="relative h-[280vh]">
       <motion.div style={{ scale: shellScale, borderRadius: shellRadius, y: shellY }} className="sticky top-0 h-screen overflow-hidden bg-ink text-cream will-change-transform">
         {head}
 
