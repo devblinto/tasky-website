@@ -66,7 +66,7 @@ export default function Hero() {
       </motion.p>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.65, ease }} className="mt-8 flex flex-col items-center gap-4 sm:flex-row">
         <CtaPair href="https://tasky-app.teamblinto.workers.dev">Explore the Tasky Preview</CtaPair>
-        <a href="#how-it-works" className="btn-ghost text-cream/80 hover:bg-cream/10 hover:text-cream">See how it works</a>
+        <a href="#how-it-works" className="btn-ghost bg-cream/10 text-cream hover:bg-cream/20">See how it works</a>
       </motion.div>
       {!reduce && (
         <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 1.1 }} className="mt-10 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13.5px] text-cream/70 ring-1 ring-cream/15">
